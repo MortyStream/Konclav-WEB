@@ -583,7 +583,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
               </label>
               <label class="block text-xs">
                 <span class="mb-1 block font-medium text-ink-400">Indemnité km (CHF)</span>
-                <input data-oo-field="km" type="number" min="0" max="5" step="0.05" value="0.70" required inputmode="decimal" class="ck-input tabular-nums" />
+                <input data-oo-field="km" type="number" min="0" max="5" step="0.01" value="0.70" required inputmode="decimal" class="ck-input tabular-nums" />
               </label>
               <div class="text-xs">
                 <span id="ck-oo-tone-label" class="mb-1 block font-medium text-ink-400">Ton dans l'app</span>
@@ -1914,6 +1914,11 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     async function changeLeadStatus(lead, value) {
       const prev = lead.status;
       if (normStatus(prev) === value) { renderLeads(); return; }
+      if (value === "declined" && lead.provisioned_org_id) {
+        renderLeads();
+        toast("Cette association est déjà ouverte dans l'app : la demande ne peut plus être refusée (ses statuts sont conservés). Pour couper l'accès, suspendez-la dans l'onglet Assos.", "error");
+        return;
+      }
       if (value === "declined") { renderLeads(); openRefuse(lead); return; }
       if (value === "converted" && !lead.provisioned_user_id && !(lead.provisioned_org_id && !isOuverture(lead))) { renderLeads(); openOpening(lead); return; }
       lead.status = value;
@@ -3648,7 +3653,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
 
     function openOpening(lead) {
       // Asso déjà créée (reprise, ou relance d'une demande ouverte) : l'appel 1 la renvoie telle quelle → ses champs sont figés
-      ooCtx = { lead, payload: null, org: null, admin: null, running: false, lockOrg: isPartial(lead) || isOpened(lead) };
+      ooCtx = { lead, payload: null, org: null, admin: null, running: false, lockOrg: (isPartial(lead) || isOpened(lead)) && !!guessType(lead) };
       ooForm.hidden = false; ooDone.hidden = true; ooDone.innerHTML = "";
       showOoError(""); ooRetry.hidden = true; ooSubmit.hidden = false;
       setOoBusy(false);
@@ -3793,10 +3798,17 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       ctx.admin = admin;
       const action = org.alreadyExisted && lead.provisioned_user_id ? "resend" : "create";
       showOoError(""); ooRetry.hidden = true; setOoBusy(true); setStep(2, "run");
-      const r = await rawJson("/functions/v1/provision-first-admin", {
-        action, organizationId: org.organizationId,
+      const call2 = (act) => rawJson("/functions/v1/provision-first-admin", {
+        action: act, organizationId: org.organizationId,
         firstName: admin.firstName, lastName: admin.lastName, email: admin.email, associationRole: admin.associationRole, phone: admin.phone,
       });
+      let r = await call2(action);
+      // 409 alors que l'asso existait déjà et qu'aucun compte n'est connu ici : un appel 2 précédent a pu aboutir côté app
+      // sans que sa réponse arrive. « resend » retrouve ce compte ; s'il échoue aussi, l'erreur d'origine est affichée.
+      if (action === "create" && r.status === 409 && org.alreadyExisted && !lead.provisioned_user_id) {
+        const again = await call2("resend");
+        if (again.ok && again.data && again.data.success && again.data.userId) r = again;
+      }
       let result = null;
       if (r.ok && r.data && r.data.success && (r.data.userId || lead.provisioned_user_id)) {
         result = { userId: r.data.userId || lead.provisioned_user_id, emailSent: r.data.emailSent !== false, status: r.data.status || (action === "resend" ? "resent" : "invited") };

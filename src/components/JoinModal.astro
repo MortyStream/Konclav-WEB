@@ -197,7 +197,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 
           <div data-field data-rule="email">
             <label class={labelCls} for="f-email">E-mail <Fragment set:html={req} /></label>
-            <input id="f-email" data-ctrl type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" enterkeyhint="next" aria-required="true" aria-describedby="hint-email" class={inputCls} placeholder="vous@votre-asso.ch" />
+            <input id="f-email" data-ctrl type="email" name="email" autocomplete="email" maxlength="200" spellcheck="false" enterkeyhint="next" aria-required="true" aria-describedby="hint-email" class={inputCls} placeholder="vous@votre-asso.ch" />
             <p id="hint-email" class={hintCls}>
               Si la demande est acceptée, cette adresse deviendra l'identifiant de
               connexion du premier administrateur de l'association.
@@ -429,7 +429,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 
     const val = (name) => String((form.elements[name] && form.elements[name].value) || "").trim();
     const normCount = (v) => v.replace(/[\s'’]/g, "");
-    const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+    const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/;
 
     const RULES = {
       asso_name: () => {
@@ -443,6 +443,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         const v = normCount(val("member_count"));
         if (!v) return "Indiquez le nombre approximatif de membres.";
         if (!/^[0-9]+$/.test(v) || parseInt(v, 10) < 1) return "Indiquez un nombre entier, par exemple 45.";
+        if (String(parseInt(v, 10)).length > 6) return "Indiquez un nombre entier de 999 999 au plus.";
         return "";
       },
       first_name: () => (val("first_name") ? "" : "Indiquez votre prénom."),
@@ -590,11 +591,12 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
     // ---------- Statuts (fichier) ----------
     async function sniff(file) {
       try {
-        const b = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+        const b = new Uint8Array(await file.slice(0, 16).arrayBuffer());
         const at = (i, str) => str.split("").every((c, k) => b[i + k] === c.charCodeAt(0));
-        for (let i = 0; i <= b.length - 4; i++) if (at(i, "%PDF")) return "pdf";
+        // Mêmes signatures que website-org-request (sinon refus tardif, après l'envoi)
+        if (at(0, "%PDF-")) return "pdf";
         if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
-        if (b[0] === 0x89 && at(1, "PNG")) return "png";
+        if (b[0] === 0x89 && at(1, "PNG\r\n\x1a\n")) return "png";
         if (at(0, "RIFF") && at(8, "WEBP")) return "webp";
         if (at(4, "ftyp")) {
           const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
