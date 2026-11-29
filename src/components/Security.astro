@@ -5,7 +5,7 @@ const points = [
   {
     icon: "database" as const,
     title: "Données cloisonnées",
-    description: "Chaque association ne voit que ses propres données. Le cloisonnement est garanti par la base elle-même (Row Level Security de PostgreSQL).",
+    description: "Une association ne voit jamais les données d'une autre : la règle est appliquée par la base elle-même (Row-Level Security de PostgreSQL).",
   },
   {
     icon: "lock" as const,

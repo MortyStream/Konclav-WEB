@@ -1,9 +1,9 @@
 ---
 const badges = [
-  { label: "Hébergé en Suisse", sub: "Base de données à Zurich", icon: "ch" },
-  { label: "Conforme LPD et RGPD", sub: "Suisse et Union européenne", icon: "shield" },
-  { label: "Sans engagement", sub: "Résiliable au mois", icon: "globe" },
-  { label: "Données chiffrées", sub: "En transit et au repos", icon: "lock" },
+  { label: "Données hébergées en Suisse", sub: "Base de données à Zurich", icon: "ch" },
+  { label: "Conforme à la nLPD et au RGPD", sub: "Contrat de sous-traitance fourni", icon: "shield" },
+  { label: "Sans engagement", sub: "Résiliation pour la fin du mois", icon: "globe" },
+  { label: "Chiffrement", sub: "À l'envoi et au stockage", icon: "lock" },
 ];
 ---
 
@@ -39,8 +39,8 @@ const badges = [
             </svg>
           )}
         </span>
-        <p class="mt-3 text-[15px] font-semibold tracking-[-0.01em] text-graphite">{b.label}</p>
-        <p class="mt-0.5 text-[13px] text-slate">{b.sub}</p>
+        <p class="mt-3 text-balance text-[15px] font-semibold tracking-[-0.01em] text-graphite">{b.label}</p>
+        <p class="mt-0.5 text-balance text-[13px] text-slate">{b.sub}</p>
       </li>
     ))}
   </ul>

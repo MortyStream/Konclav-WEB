@@ -9,7 +9,7 @@ import CTAButton from "../components/CTAButton.astro";
 const plans = [
   {
     name: "Konclav",
-    tagline: "Pour les associations de toutes tailles.",
+    tagline: "Pour la plupart des associations.",
     price: "4 CHF",
     priceUnit: "par membre actif et par mois",
     floor: "Forfait minimum de 39 CHF par mois",
@@ -17,26 +17,26 @@ const plans = [
     cta: { href: "/inscription", label: "S'inscrire", joinOpen: true },
     features: [
       "Tâches illimitées en Kanban",
-      "Calendrier partagé entre les équipes",
+      "Calendrier partagé, par équipe",
       "Documents : PV, statuts, contrats",
       "Notifications push",
       "Membres et rôles illimités",
-      "Support par e-mail sous 48 h ouvrées",
+      "Assistance par e-mail sous 48 h ouvrées",
     ],
   },
   {
     name: "Sur mesure",
-    tagline: "Fédérations, grandes structures ou besoins particuliers.",
+    tagline: "Fédérations et grandes structures.",
     price: "Sur devis",
     priceUnit: "",
-    floor: "À partir de 100 membres",
+    floor: "À partir de 100 membres ou pour des besoins particuliers",
     featured: false,
     cta: { href: "mailto:contact@konclav.ch?subject=Konclav%20Sur%20mesure", label: "Nous écrire" },
     features: [
-      "Tout le plan Konclav",
+      "Tout ce que comprend l'offre Konclav",
       "Mise en place personnalisée",
       "Engagement annuel négociable",
-      "Support prioritaire",
+      "Assistance prioritaire",
     ],
   },
 ];
@@ -44,13 +44,13 @@ const plans = [
 const included = [
   {
     icon: "shield-check" as const,
-    title: "Hébergé en Suisse",
-    description: "Les données de l'application sont hébergées chez Supabase, à Zurich.",
+    title: "Données hébergées en Suisse",
+    description: "La base de données de l'application se trouve chez Supabase, à Zurich.",
   },
   {
     icon: "eye-off" as const,
     title: "Sans publicité",
-    description: "Ni Google Analytics ni pixel publicitaire. Vos données ne sont pas revendues.",
+    description: "Ni Google Analytics ni pixel publicitaire. Vos données ne sont pas vendues.",
   },
   {
     icon: "hard-drive" as const,
@@ -60,18 +60,14 @@ const included = [
   {
     icon: "calendar" as const,
     title: "Sans engagement",
-    description: "Résiliable au mois. Pas de frais cachés ni de supplément lié au volume.",
+    description: "Vous pouvez résilier à tout moment, pour la fin du mois en cours.",
   },
 ];
 
 const faq = [
   {
-    q: "Qu'est-ce qu'un « membre actif »?",
-    a: "Toute personne qui s'est connectée au moins une fois dans le mois. Les comptes inactifs ne sont pas facturés.",
-  },
-  {
     q: "Comment se passe le paiement?",
-    a: "La facture est mensuelle et se règle par virement bancaire. Elle se fonde sur le nombre de membres actifs du mois écoulé. L'éditeur n'étant pas assujetti à la TVA (chiffre d'affaires inférieur au seuil de 100'000 CHF), les prix s'entendent nets et aucune TVA n'est facturée.",
+    a: "La facture est mensuelle et se règle par virement bancaire. Elle se fonde sur le nombre de membres actifs du mois écoulé. Nous ne sommes pas assujettis à la TVA (chiffre d'affaires inférieur au seuil de 100'000 CHF) : les prix sont nets et aucune TVA n'est facturée.",
   },
   {
     q: "Y a-t-il une période d'essai?",
@@ -79,7 +75,7 @@ const faq = [
   },
   {
     q: "Proposez-vous des tarifs réduits?",
-    a: "Un tarif solidaire existe pour les petites associations de moins de 10 membres. Écrivez-nous pour en discuter.",
+    a: "Un tarif solidaire existe pour les associations de moins de 10 membres. Écrivez-nous pour en discuter.",
   },
 ];
 ---
@@ -94,12 +90,11 @@ const faq = [
       <div class="mx-auto max-w-[900px] text-center">
         <p data-reveal class="t-eyebrow">Tarifs</p>
         <h1 data-reveal style="transition-delay: 60ms" class="t-hero mt-3 text-balance text-graphite">
-          Vous ne payez que les membres actifs.
+          Les membres inactifs ne sont pas facturés.
         </h1>
         <p data-reveal style="transition-delay: 120ms" class="t-lead mx-auto mt-6 max-w-[620px] text-pretty text-slate">
-          4 CHF par <em class="not-italic font-medium text-graphite">membre actif</em> et par mois.
-          Un membre est actif s'il s'est connecté au moins une fois dans le
-          mois.
+          Un membre est <em class="not-italic font-medium text-graphite">actif</em> s'il s'est
+          connecté au moins une fois dans le mois.
         </p>
       </div>
     </section>
@@ -109,8 +104,8 @@ const faq = [
       <div data-reveal class="mx-auto flex max-w-[900px] flex-col items-center gap-3 rounded-[20px] bg-mist px-6 py-5 text-center sm:flex-row sm:gap-4 sm:text-left">
         <span class="inline-flex shrink-0 items-center rounded-full bg-graphite px-3 py-1 text-[12px] font-semibold text-white">Pack fondateurs</span>
         <p class="text-[15px] leading-relaxed text-slate">
-          Les <strong class="font-semibold text-graphite">5 premières associations</strong> bénéficient de
-          <strong class="font-semibold text-graphite">−50% pendant 6 mois</strong>, en échange d'un
+          Les <strong class="font-semibold text-graphite">5 premières associations</strong> bénéficient d'une
+          <strong class="font-semibold text-graphite">réduction de 50 % pendant 6 mois</strong>, en échange d'un
           retour d'expérience publiable.
           <a href="/inscription" data-join-open class="whitespace-nowrap font-medium text-brand-600 hover:underline">Faire une demande ›</a>
         </p>
@@ -127,9 +122,6 @@ const faq = [
               style={`transition-delay: ${i * 100}ms`}
               class={`relative flex flex-col rounded-[28px] p-8 sm:p-10 ${plan.featured ? "bg-white ring-2 ring-graphite" : "bg-mist"}`}
             >
-              {plan.featured && (
-                <span class="absolute right-7 top-7 rounded-full bg-mist px-3 py-1 text-[12px] font-semibold text-graphite">Recommandé</span>
-              )}
               <h2 class="text-[24px] font-semibold tracking-[-0.016em] text-graphite">{plan.name}</h2>
               <p class="mt-1 text-[15px] text-slate">{plan.tagline}</p>
 
@@ -168,9 +160,8 @@ const faq = [
     <!-- Inclus partout -->
     <section class="px-5 py-24 sm:px-6 sm:py-32">
       <div class="mx-auto max-w-[820px] text-center">
-        <p data-reveal class="t-eyebrow">Inclus dans tous les plans</p>
-        <h2 data-reveal style="transition-delay: 60ms" class="t-section mt-3 text-balance text-graphite">
-          La même base pour toutes les associations.
+        <h2 data-reveal class="t-section text-balance text-graphite">
+          Inclus dans chaque offre.
         </h2>
       </div>
 
@@ -179,7 +170,7 @@ const faq = [
           included.map((item, i) => (
             <div data-reveal style={`transition-delay: ${i * 80}ms`} class="border-t border-hairline pt-7">
               <Icon name={item.icon} class="h-7 w-7 text-brand-500" strokeWidth={1.6} />
-              <h3 class="mt-5 text-[19px] font-semibold tracking-[-0.012em] text-graphite">{item.title}</h3>
+              <h3 class="mt-5 text-balance text-[19px] font-semibold tracking-[-0.012em] text-graphite">{item.title}</h3>
               <p class="mt-2 text-[15px] leading-relaxed text-slate">{item.description}</p>
             </div>
           ))
@@ -192,7 +183,7 @@ const faq = [
       <div class="mx-auto max-w-[820px]">
         <div class="text-center">
           <h2 data-reveal class="t-section text-balance text-graphite">
-            Questions sur les tarifs.
+            Questions sur les tarifs
           </h2>
         </div>
 
@@ -227,11 +218,11 @@ const faq = [
       <div data-reveal class="tile mx-auto max-w-[1080px] px-6 py-20 text-center sm:px-12 sm:py-24">
         <h2 class="t-section mx-auto max-w-[720px] text-balance text-graphite">Nous vous aidons à choisir.</h2>
         <p class="t-lead mx-auto mt-5 max-w-[560px] text-pretty text-slate">
-          Présentez votre association dans le formulaire. Nous vous répondons avec un tarif, des conseils ou un accès.
+          Présentez votre association dans le formulaire, ou posez votre question par e-mail.
         </p>
         <div class="mt-9 flex flex-col items-center justify-center gap-x-8 gap-y-5 sm:flex-row">
           <CTAButton href="/inscription" joinOpen size="lg">S'inscrire</CTAButton>
-          <CTAButton href="mailto:contact@konclav.ch" variant="link">Poser une question</CTAButton>
+          <CTAButton href="mailto:contact@konclav.ch" variant="link">Nous écrire</CTAButton>
         </div>
       </div>
     </section>

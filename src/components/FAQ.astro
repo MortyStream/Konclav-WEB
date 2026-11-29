@@ -3,22 +3,22 @@ const faqs = [
   {
     question: "Combien coûte Konclav?",
     answer:
-      "4 CHF par membre actif et par mois, avec un forfait minimum de 39 CHF par mois. Un membre est actif s'il s'est connecté au moins une fois dans le mois. L'essai de 14 jours est gratuit et sans carte bancaire. Pour une fédération ou des besoins particuliers, nous proposons une offre sur mesure. Le détail figure sur la page Tarifs.",
+      "4 CHF par membre actif et par mois, avec un forfait minimum de 39 CHF. Un membre est actif s'il s'est connecté au moins une fois dans le mois. Pour une fédération ou des besoins particuliers, nous proposons l'offre Sur mesure. Le détail figure sur la page Tarifs.",
   },
   {
-    question: "Konclav convient-il aux petites comme aux grandes associations?",
+    question: "Konclav convient-il à une petite association?",
     answer:
-      "Oui, de la société de chant de 12 membres au club sportif régional de 500 membres. Avec peu de membres, l'app affiche moins d'options; quand l'association grandit, elle propose davantage de filtres et de permissions.",
+      "Oui, comme à une grande. Avec peu de membres, l'app affiche moins d'options; quand l'association grandit, elle propose davantage de filtres et de permissions.",
   },
   {
     question: "Qui peut accéder à nos données?",
     answer:
-      "Vos données sont cloisonnées par la base de données elle-même (Row Level Security) : aucune autre association ne peut techniquement les voir. Nous n'y accédons que pour un support demandé par votre comité ou pour assurer le fonctionnement du service. Nous ne vendons ni ne louons vos données à des tiers; nos sous-traitants techniques (hébergement, notifications) sont listés dans la politique de confidentialité. Nous pouvons toutefois être tenus de communiquer des données en vertu d'une obligation légale.",
+      "Les membres de votre association, selon leurs rôles. Aucune autre association ne peut techniquement les voir. Nous n'y accédons que pour répondre à une demande d'assistance de votre comité ou pour assurer le fonctionnement du service. Nous ne vendons ni ne louons vos données à des tiers; nos sous-traitants techniques (hébergement, notifications) sont listés dans la politique de confidentialité. Nous pouvons toutefois être tenus de communiquer des données en vertu d'une obligation légale.",
   },
   {
     question: "Konclav encaisse-t-il les cotisations des membres?",
     answer:
-      "Non. Konclav sert au suivi, ce n'est pas un prestataire de paiement. Vos membres paient comme aujourd'hui (QR-facture, virement, espèces) et le trésorier indique dans l'app qui a payé et ce qui reste à recouvrer. Vous gardez votre banque, et Konclav ne prélève aucun frais de transaction.",
+      "Non. Konclav sert au suivi des cotisations; ce n'est pas un prestataire de paiement. Vos membres paient comme aujourd'hui (QR-facture, virement, espèces) et le trésorier indique dans l'app qui a payé. Vous gardez votre banque, et nous ne prélevons pas de frais de transaction.",
   },
   {
     question: "Que deviennent nos données si nous arrêtons?",
@@ -26,9 +26,9 @@ const faqs = [
       "Vous les récupérez : sur demande, nous vous fournissons un export de vos documents, tâches et événements, ainsi que de la liste de vos membres. Après votre demande de suppression, les données sont effacées définitivement de nos serveurs sous 30 jours.",
   },
   {
-    question: "Konclav fonctionne-t-il avec une connexion instable?",
+    question: "L'app fonctionne-t-elle avec une connexion instable?",
     answer:
-      "En partie. L'app garde en mémoire vos contenus récents : vous pouvez les consulter même avec une connexion faible ou intermittente, lors d'une sortie scoute, d'un tournoi ou d'un week-end en chalet. Ce n'est pas un mode hors ligne complet, car la création et la modification de contenus nécessitent une connexion.",
+      "En partie. Vos contenus récents restent en mémoire : vous pouvez les consulter même avec une connexion faible ou intermittente, par exemple lors d'une sortie ou d'un tournoi. Ce n'est pas un mode hors ligne complet, car la création et la modification de contenus nécessitent une connexion.",
   },
 ];
 ---
@@ -46,7 +46,7 @@ const faqs = [
 <section id="faq" class="px-5 py-24 sm:px-6 sm:py-32">
   <div class="mx-auto max-w-[820px]">
     <div class="text-center">
-      <h2 data-reveal class="t-section text-balance text-graphite">Questions fréquentes.</h2>
+      <h2 data-reveal class="t-section text-balance text-graphite">Questions fréquentes</h2>
     </div>
 
     <ul class="mt-12 border-b border-hairline sm:mt-14">

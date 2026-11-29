@@ -2555,11 +2555,11 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     // ----- Édition du contenu du site -----
     const SITE_CONTENT_FIELDS = [
       { key: "hero.title", label: "Hero — titre principal (H1)", placeholder: "Gérez votre association dans une seule app.", multiline: false, max: 120 },
-      { key: "hero.subtitle", label: "Hero — sous-titre", placeholder: "Konclav est l'intranet privé des associations suisses. Le comité et les membres y retrouvent tâches, calendrier, documents, cotisations et assemblées générales.", multiline: true, max: 500, hint: "Le formatting italique du défaut est perdu si tu modifies (sécurité)." },
+      { key: "hero.subtitle", label: "Hero — sous-titre", placeholder: "Konclav est l'intranet privé de votre comité et de vos membres, sur leur téléphone : tâches, calendrier, documents, cotisations et assemblées générales.", multiline: true, max: 500, hint: "Le formatting italique du défaut est perdu si tu modifies (sécurité)." },
       { key: "hero.cta_primary", label: "Hero — bouton principal", placeholder: "S'inscrire", multiline: false, max: 40 },
-      { key: "cta_final.eyebrow", label: "Bas de page — eyebrow", placeholder: "Inscription", multiline: false, max: 40 },
-      { key: "cta_final.title", label: "Bas de page — titre", placeholder: "Demandez l'ouverture de votre espace.", multiline: false, max: 120 },
-      { key: "cta_final.subtitle", label: "Bas de page — sous-titre", placeholder: "Le formulaire prend 5 minutes. Nous étudions chaque demande et vous répondons sous 48 h ouvrées.", multiline: true, max: 500 },
+      { key: "cta_final.eyebrow", label: "Bas de page — eyebrow", placeholder: "Demande d'ouverture", multiline: false, max: 40 },
+      { key: "cta_final.title", label: "Bas de page — titre", placeholder: "Présentez-nous votre association.", multiline: false, max: 120 },
+      { key: "cta_final.subtitle", label: "Bas de page — sous-titre", placeholder: "Le formulaire prend 5 minutes. Nous vous répondons sous 48 h ouvrées.", multiline: true, max: 500 },
     ];
     let scCache = null;
     async function loadSiteContent() {

@@ -17,10 +17,10 @@ const assoTypes = [
   { value: "autre", label: "Autre" },
 ];
 const roles = [
-  { value: "president", label: "Président·e" },
-  { value: "vice_president", label: "Vice-président·e" },
-  { value: "tresorier", label: "Trésorier·ère" },
-  { value: "secretaire", label: "Secrétaire" },
+  { value: "president", label: "Présidence" },
+  { value: "vice_president", label: "Vice-présidence" },
+  { value: "tresorier", label: "Trésorerie" },
+  { value: "secretaire", label: "Secrétariat" },
   { value: "comite", label: "Membre du comité" },
   { value: "membre", label: "Autre membre" },
 ];
@@ -35,8 +35,8 @@ const cantons = [
 
 const steps = [
   { title: "L'association", short: "L'association", sub: "Pour quelle association demandez-vous un espace?" },
-  { title: "Vous", short: "Vous", sub: "La personne qui fait la demande au nom de l'association." },
-  { title: "Statuts et envoi", short: "Statuts et envoi", sub: "Joignez les statuts de l'association, puis envoyez la demande." },
+  { title: "Vous", short: "Vous", sub: "Votre fonction et vos coordonnées." },
+  { title: "Statuts et envoi", short: "Statuts et envoi", sub: "Dernière étape." },
 ];
 
 const inputCls =
@@ -99,10 +99,9 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
           ))}
         </ol>
         <p class="mt-4 text-[12px] leading-snug text-slate">
-          Vos réponses et vos statuts sont stockés <strong class="font-semibold text-graphite">en Suisse</strong>
-          (notre base de données à Zurich) et servent uniquement à traiter votre
-          demande. Ils ne sont pas revendus. Détails et droits dans
-          la <a href="/confidentialite/" target="_blank" rel="noopener" class="underline hover:text-graphite">politique de confidentialité<Fragment set:html={newTab} /></a>.
+          Vos réponses et vos statuts sont enregistrés <strong class="font-semibold text-graphite">à Zurich</strong>
+          et ne servent qu'à traiter votre demande; ils ne sont pas vendus. Vos
+          droits sont décrits dans la <a href="/confidentialite/" target="_blank" rel="noopener" class="underline hover:text-graphite">politique de confidentialité<Fragment set:html={newTab} /></a>.
         </p>
       </div>
 
@@ -268,9 +267,9 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
                 <rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
               </svg>
               <span>
-                Vos statuts servent uniquement à vérifier que vous pouvez ouvrir un
-                espace pour cette association. Ils sont conservés de façon privée en
-                Suisse et supprimés si la demande est refusée.
+                Vos statuts restent privés : ils servent à vérifier que vous pouvez
+                ouvrir un espace pour cette association, et sont supprimés si la
+                demande est refusée.
               </span>
             </p>
             <p data-file-status class="sr-only" aria-live="polite"></p>
@@ -295,11 +294,11 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
           </div>
 
           <p class="text-[13px] leading-relaxed text-slate">
-            En envoyant cette demande, vous nous demandez de l'étudier et de vous
-            recontacter à son sujet; aucun compte n'est créé à ce stade. Aucun
-            e-mail marketing sans consentement séparé. Une notification de votre
-            demande nous parvient par e-mail via Resend. Vous pouvez en demander
-            la suppression à tout moment.
+            En envoyant ce formulaire, vous nous demandez d'examiner votre dossier
+            et de vous recontacter; aucun compte n'est encore créé. Nous ne vous
+            enverrons pas de publicité par e-mail sans votre accord séparé. Chaque
+            envoi nous est signalé par un e-mail transmis via Resend. Vous pouvez
+            faire effacer ces informations à tout moment.
           </p>
         </div>
 
@@ -337,11 +336,10 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         </div>
         <h3 data-join-success-title tabindex="-1" class="mt-6 text-[24px] font-semibold tracking-[-0.016em] text-graphite focus:outline-none">Demande envoyée</h3>
         <p class="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-slate">
-          Merci. Nous vérifions les statuts de votre association et vous
-          répondons sous 48 h ouvrées.
+          Merci. Nous vérifions les statuts de votre association.
         </p>
         <p data-join-success-email-line hidden class="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-slate">
-          Notre réponse vous parviendra à <strong data-join-success-email class="break-all font-semibold text-graphite"></strong>.
+          Nous vous répondrons à l'adresse <strong data-join-success-email class="break-all font-semibold text-graphite"></strong>.
         </p>
         <button type="button" data-join-close class="btn btn-secondary mt-8">Fermer</button>
       </div>
@@ -443,7 +441,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         const v = normCount(val("member_count"));
         if (!v) return "Indiquez le nombre approximatif de membres.";
         if (!/^[0-9]+$/.test(v) || parseInt(v, 10) < 1) return "Indiquez un nombre entier, par exemple 45.";
-        if (String(parseInt(v, 10)).length > 6) return "Indiquez un nombre entier de 999 999 au plus.";
+        if (String(parseInt(v, 10)).length > 6) return "Indiquez un nombre entier de 999'999 au plus.";
         return "";
       },
       first_name: () => (val("first_name") ? "" : "Indiquez votre prénom."),
@@ -452,11 +450,11 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       email: () => {
         const v = val("email");
         if (!v) return "Indiquez votre adresse e-mail.";
-        if (!EMAIL_RE.test(v)) return "Cette adresse e-mail ne semble pas valide. Vérifiez-la, par exemple : nom@exemple.ch.";
+        if (!EMAIL_RE.test(v)) return "Cette adresse e-mail ne semble pas valide. Format attendu : nom@exemple.ch.";
         return "";
       },
       statuts: () => (statutsFile ? "" : "Ajoutez les statuts de votre association (PDF ou photo)."),
-      consent: () => (form.elements.consent.checked ? "" : "Pour envoyer la demande, acceptez les conditions d'utilisation."),
+      consent: () => (form.elements.consent.checked ? "" : "Acceptez les conditions d'utilisation pour envoyer le formulaire."),
     };
 
     function checkField(field) {
@@ -612,7 +610,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       const ext = extOf(file.name);
       if (!OK_MIME.includes((file.type || "").toLowerCase()) && !OK_EXT.includes(ext)) return { error: TYPE_ERR };
       if (file.size > MAX_BYTES) {
-        return { error: "Ce fichier pèse " + fmtSize(file.size) + ", la limite est de 10 Mo. Envoyez un PDF plus léger ou une photo des statuts." };
+        return { error: "Ce fichier pèse " + fmtSize(file.size) + "; la limite est de 10 Mo. Envoyez un PDF plus léger ou une photo des statuts." };
       }
       const kind = await sniff(file);
       if (kind === "unknown") return { error: "Ce fichier ne semble pas être un PDF ou une image valide. Choisissez un autre fichier." };
