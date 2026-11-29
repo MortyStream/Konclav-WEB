@@ -3431,7 +3431,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         })();
     }
     registerTable("orgs", () => { if (orgsCache.length) renderOrgs(orgsCache); });
-    const ROLE_LABELS = { president: "Président·e", vice_president: "Vice-président·e", tresorier: "Trésorier·ère", secretaire: "Secrétaire", comite: "Comité" };
+    const ROLE_LABELS = { president: "Président·e", vice_president: "Vice-président·e", tresorier: "Trésorier·ère", secretaire: "Secrétaire", comite: "Comité", membre: "Membre" };
     async function toggleOrgDetail(tr) {
       const next = tr.nextElementSibling;
       if (next && next.dataset.orgDetail) { next.remove(); return; }
@@ -3443,7 +3443,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       tr.after(detail);
       const cell = detail.firstElementChild;
 
-      // Bloc membres du comité (accès portail client) — données déjà chargées par cockpit-orgs
+      // Accès à l'espace client : comité + admins de l'asso (même règle que is_org_billing_manager, support exclu) — chargé par cockpit-orgs
       const committee = Array.isArray(org.committee) ? org.committee : [];
       const freshness = (ll) => {
         if (!ll) return '<span class="text-ink-500">jamais connecté</span>';
@@ -3453,14 +3453,14 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       };
       const membersBlock =
         '<div class="rounded-2xl bg-white/[0.04] p-4">' +
-        '<p class="mb-2 text-[13px] font-semibold text-ink-50">Accès à l\'espace client · ' + committee.length + " membre(s)</p>" +
+        '<p class="mb-2 text-[13px] font-semibold text-ink-50">Accès à l\'espace client · ' + committee.length + " personne(s)</p>" +
         (committee.length
           ? '<ul class="space-y-1.5">' + committee.map((mb) =>
               '<li class="flex flex-wrap items-center justify-between gap-2 text-xs">' +
-              '<span class="text-ink-200">' + esc(mb.name || mb.email || "—") + ' <span class="text-ink-500">· ' + esc(ROLE_LABELS[mb.role] || mb.role) + "</span></span>" +
+              '<span class="text-ink-200">' + esc(mb.name || mb.email || "—") + ' <span class="text-ink-500">· ' + esc([mb.role ? (ROLE_LABELS[mb.role] || mb.role) : "", mb.app_admin ? "admin de l'app" : ""].filter(Boolean).join(" · ") || "—") + "</span></span>" +
               '<span class="text-[11px] text-ink-500">dernière connexion : ' + freshness(mb.last_login) + "</span></li>").join("") + "</ul>"
-          : '<p class="text-xs text-ink-500">Aucun membre du comité — personne ne peut accéder à l\'espace client pour cette asso.</p>') +
-        '<p class="mt-2 text-[10px] text-ink-500">Tout membre du comité (président, VP, trésorier, secrétaire, comité) a automatiquement accès. Pour donner accès à quelqu\'un, attribuez-lui un rôle de comité dans l\'app.</p>' +
+          : '<p class="text-xs text-ink-500">Personne ne peut accéder à l\'espace client pour cette asso (ni comité ni admin).</p>') +
+        '<p class="mt-2 text-[10px] text-ink-500">Ont accès automatiquement : le comité (président, VP, trésorier, secrétaire, comité) et les admins de l\'asso dans l\'app, sauf le compte de support. Pour donner accès à quelqu\'un, attribuez-lui un rôle de comité ou le rôle admin dans l\'app.</p>' +
         "</div>";
 
       // Bloc facturation

@@ -1,7 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Logo from "../components/Logo.astro";
-// Espace client konclav.ch/espace — accessible aux membres du comité d'une asso.
+// Espace client konclav.ch/espace : comité (5 fonctions statutaires) et admins de l'asso (is_org_billing_manager, compte de support exclu).
 // Auth Supabase (même compte que l'app), RLS multi-tenant : l'utilisateur ne
 // voit que les factures/abos/coordonnées de SON asso. Page noindex.
 // Sections : statut abo + liste factures (PDF QR-bill) + coordonnées éditables.
@@ -57,8 +57,8 @@ const PUBLISHABLE_KEY = "sb_publishable_VALB2_pMZ2GjMNP3mmyChg_y-vuitny";
         </button>
         <p data-cp-login-error role="alert" hidden class="text-center text-[13px] text-[#ff453a]"></p>
         <p class="mt-6 text-center text-[13px] leading-relaxed text-ink-500">
-          Pas encore de compte ? Cet espace est réservé aux <strong class="font-semibold text-ink-300">membres du comité</strong> (président, vice-président, trésorier, secrétaire, comité).
-          Si votre asso n'a pas encore Konclav, <a href="/inscription" class="text-accent-400 hover:underline">demandez un accès</a>.
+          Cet espace est réservé au <strong class="font-semibold text-ink-300">comité</strong> et aux <strong class="font-semibold text-ink-300">administrateurs</strong> de l'association, avec leur compte Konclav.
+          Votre association n'utilise pas encore Konclav ? <a href="/inscription" class="text-accent-400 hover:underline">Demandez l'ouverture de son espace</a>.
         </p>
       </form>
     </section>
@@ -68,8 +68,8 @@ const PUBLISHABLE_KEY = "sb_publishable_VALB2_pMZ2GjMNP3mmyChg_y-vuitny";
       <div class="flex h-16 w-16 items-center justify-center rounded-[20px] bg-white/[0.06] text-[28px]">⚠️</div>
       <h1 class="mt-6 text-[28px] font-semibold leading-tight tracking-[-0.02em] text-ink-50">Accès non autorisé</h1>
       <p class="mt-3 text-[15px] leading-relaxed text-ink-400">
-        Cet espace est réservé aux membres du <strong class="font-semibold text-ink-200">comité</strong> de chaque association (président, vice-président, trésorier, secrétaire, comité).
-        Si vous pensez qu'il s'agit d'une erreur, contactez votre président·e ou
+        Cet espace est réservé au <strong class="font-semibold text-ink-200">comité</strong> (président, vice-président, trésorier, secrétaire, membres du comité) et aux <strong class="font-semibold text-ink-200">administrateurs</strong> de l'association.
+        S'il s'agit d'une erreur, demandez à un administrateur de votre association de vérifier votre rôle dans l'app, ou
         <a href="mailto:contact@konclav.ch" class="text-accent-400 hover:underline">écrivez-nous</a>.
       </p>
       <button type="button" data-cp-relogout
@@ -347,7 +347,7 @@ const PUBLISHABLE_KEY = "sb_publishable_VALB2_pMZ2GjMNP3mmyChg_y-vuitny";
         const res = await api("rpc/my_billing_dashboard", { method: "POST", body: "{}" });
         dashboardData = await res.json();
       } catch (e) {
-        // 403 → l'utilisateur n'est pas dans le comité
+        // 403 → ni comité ni admin de l'asso (is_org_billing_manager)
         if (String(e.message).indexOf("403") !== -1 || String(e.message).indexOf("forbidden") !== -1) {
           showForbidden();
           return;
