@@ -18,8 +18,8 @@ interface Props {
 }
 
 const {
-  title = "Konclav — L'intranet privé pensé pour les associations",
-  description = "Konclav est un intranet privé mobile pour les associations suisses. Tâches, agenda partagé, documents. Hébergé en Suisse, sans pub ni revente de données.",
+  title = "Konclav | L'intranet privé des associations suisses",
+  description = "Konclav est l'intranet privé des associations suisses : tâches, calendrier et documents dans une app mobile. Données hébergées en Suisse, sans publicité ni revente.",
   image = "/og.jpg",
   noindex = false,
   dark = false,
@@ -49,14 +49,14 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).toString();
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Konclav — l'intranet privé pour associations suisses" />
+    <meta property="og:image:alt" content="Konclav, l'intranet privé des associations suisses" />
     <meta property="og:site_name" content="Konclav" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
-    <meta name="twitter:image:alt" content="Konclav — l'intranet privé pour associations suisses" />
+    <meta name="twitter:image:alt" content="Konclav, l'intranet privé des associations suisses" />
 
     <!-- JSON-LD: Organization + WebSite (global) -->
     <script type="application/ld+json" is:inline set:html={JSON.stringify({
@@ -76,7 +76,7 @@ const imageUrl = new URL(image, Astro.site ?? Astro.url.origin).toString();
           "@id": new URL("/#website", Astro.site ?? Astro.url.origin).toString(),
           "url": (Astro.site ?? Astro.url.origin).toString(),
           "name": "Konclav",
-          "description": "Konclav — l'intranet privé pensé pour les associations suisses.",
+          "description": "L'intranet privé des associations suisses.",
           "publisher": { "@id": new URL("/#organization", Astro.site ?? Astro.url.origin).toString() },
           "inLanguage": "fr-CH"
         }

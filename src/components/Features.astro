@@ -6,52 +6,52 @@ import PhoneShot from "./PhoneShot.astro";
 const tiles = [
   {
     tab: "Tâches",
-    title: "Des tâches qui passent par une validation.",
-    desc: "Assignez, fixez une échéance, suivez l'avancement. Et pour les dépenses, un vrai circuit d'approbation : chaque achat passe par un responsable avant d'être engagé.",
+    title: "Des tâches, avec validation des dépenses.",
+    desc: "Attribuez une tâche, fixez une échéance et suivez son avancement. Pour une dépense, un responsable approuve l'achat avant qu'il soit engagé.",
     src: "/app/feat-taches.webp",
-    alt: "Konclav — détail d'une tâche avec circuit de validation Approuver / Rejeter",
+    alt: "Tâche en attente de validation, avec les boutons Approuver et Rejeter",
     span: "lg:col-span-3",
   },
   {
     tab: "Calendrier",
     title: "Tous les événements, par équipe.",
-    desc: "Vues mois, semaine et jour. Entraînements, répétitions, matchs ou réunions — chaque événement avec son lieu et ses participants.",
+    desc: "Vue par mois, par semaine ou par jour. Entraînement, répétition, match ou réunion : chaque événement indique son lieu et ses participants.",
     src: "/app/feat-calendrier.webp",
-    alt: "Konclav — calendrier de l'association, vue mois",
+    alt: "Calendrier de l'association, vue mois",
     span: "lg:col-span-3",
   },
   {
     tab: "Annuaire",
-    title: "Qui fait quoi, en un coup d'œil.",
-    desc: "Tous les membres, leurs rôles et leurs pôles au même endroit. Le comité voit qui s'est connecté et qui reste à intégrer.",
+    title: "Qui fait quoi dans l'association.",
+    desc: "Chaque membre avec son rôle et son pôle. Le comité voit qui s'est déjà connecté et qui reste à intégrer.",
     src: "/app/feat-annuaire.webp",
-    alt: "Konclav — annuaire des membres avec rôles et pôles",
+    alt: "Annuaire des membres avec leurs rôles et leurs pôles",
     span: "lg:col-span-2",
     narrow: true,
   },
   {
     tab: "Documents",
-    title: "Statuts, PV, contrats — classés par pôle.",
-    desc: "La mémoire de l'association au même endroit. Comité, sportif, communication, logistique : chacun son espace, recherche instantanée.",
+    title: "Statuts, PV et contrats, classés par pôle.",
+    desc: "Comité, sportif, communication, logistique : chaque pôle a ses dossiers. La recherche porte sur les dossiers, les fichiers et les liens.",
     src: "/app/feat-documents.webp",
-    alt: "Konclav — documents et dossiers classés par pôle",
+    alt: "Dossiers de documents classés par pôle",
     span: "lg:col-span-2",
     narrow: true,
   },
   {
-    tab: "Cotisations & finances",
+    tab: "Cotisations et finances",
     title: "La trésorerie, sans tableur.",
-    desc: "Cotisations encaissées, frais remboursés, balance de l'année — en direct. Le trésorier voit ce qu'il reste à recouvrer et les notes à traiter, sans ouvrir Excel.",
+    desc: "Cotisations encaissées, frais remboursés, balance de l'année : les chiffres se mettent à jour à chaque saisie. Le trésorier voit ce qui reste à recouvrer et les notes de frais à traiter.",
     src: "/app/feat-finances.webp",
-    alt: "Konclav — tableau de bord financier : balance, cotisations, frais remboursés",
+    alt: "Tableau de bord financier : balance, cotisations encaissées et frais remboursés",
     span: "md:col-span-2 lg:col-span-2",
     narrow: true,
   },
 ];
 
 const ag = {
-  desc: "Démarrez une AG : les membres confirment leur présence par signature électronique, votent les ordres du jour, et le procès-verbal est archivé — horodaté et conservé.",
-  points: ["Signature électronique de présence", "Votations en direct", "PV archivé automatiquement"],
+  desc: "Le comité ouvre la séance dans l'app, et les membres y participent depuis leur téléphone.",
+  points: ["Présence signée électroniquement", "Votes en direct", "Procès-verbal archivé et horodaté"],
 };
 ---
 
@@ -59,12 +59,8 @@ const ag = {
   <div class="mx-auto max-w-[820px] text-center">
     <p data-reveal class="t-eyebrow">Fonctionnalités</p>
     <h2 data-reveal style="transition-delay: 60ms" class="t-section mt-3 text-balance text-graphite">
-      Toute votre asso, écran par écran.
+      Toute votre association, écran par écran.
     </h2>
-    <p data-reveal style="transition-delay: 120ms" class="t-lead mx-auto mt-5 max-w-[620px] text-pretty text-slate">
-      Tâches, agenda, annuaire, documents, finances, assemblées — chaque
-      espace de l'app, pensé pour le quotidien d'une association.
-    </p>
   </div>
 
   <div class="mx-auto mt-14 grid max-w-[1080px] grid-cols-1 gap-5 sm:mt-16 md:grid-cols-2 lg:grid-cols-6">
@@ -105,7 +101,7 @@ const ag = {
   </div>
 
   <div class="relative mx-auto max-w-[900px] text-center">
-    <p data-reveal class="t-eyebrow !text-brand-300">AG & signatures</p>
+    <p data-reveal class="t-eyebrow !text-brand-300">Réunions</p>
     <h2 id="ag-title" data-reveal style="transition-delay: 60ms" class="t-section mt-3 text-balance text-white">
       L'assemblée générale, <span class="text-gradient-brand-night">dans votre poche.</span>
     </h2>
@@ -119,21 +115,21 @@ const ag = {
       <div class="sd-spread-l relative z-0 -mr-[7cqw] opacity-80">
         <PhoneShot
           src="/app/feat-ag-votation.webp"
-          alt="Konclav — AG en cours : présence, quorum et votation Pour / Contre / Blanc en direct"
+          alt="AG en cours : présences, quorum et vote Pour, Contre ou Blanc en direct"
           class="[--dw:min(250px,33cqw)]"
         />
       </div>
       <div class="relative z-10">
         <PhoneShot
           src="/app/feat-ag.webp"
-          alt="Konclav — écran réunions / AG avec PV archivé"
+          alt="Écran Réunions avec le procès-verbal archivé de la dernière AG"
           class="[--dw:min(300px,40cqw)]"
         />
       </div>
       <div class="sd-spread-r relative z-0 -ml-[7cqw] opacity-80">
         <PhoneShot
           src="/app/feat-ag-election.webp"
-          alt="Konclav — élections de l'AG : scrutin pour un poste avec candidats et vote blanc"
+          alt="Élection à l'AG : scrutin pour un poste, avec candidats et vote blanc"
           class="[--dw:min(250px,33cqw)]"
         />
       </div>

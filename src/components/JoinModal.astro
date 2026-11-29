@@ -34,9 +34,9 @@ const cantons = [
 ].sort((a, b) => a[1].localeCompare(b[1], "fr"));
 
 const steps = [
-  { title: "L'association", short: "L'association", sub: "Pour quelle association demandez-vous un espace ?" },
+  { title: "L'association", short: "L'association", sub: "Pour quelle association demandez-vous un espace?" },
   { title: "Vous", short: "Vous", sub: "La personne qui fait la demande au nom de l'association." },
-  { title: "Statuts et envoi", short: "Statuts et envoi", sub: "Les statuts nous permettent de vérifier votre demande." },
+  { title: "Statuts et envoi", short: "Statuts et envoi", sub: "Joignez les statuts de l'association, puis envoyez la demande." },
 ];
 
 const inputCls =
@@ -88,7 +88,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         </div>
         <div class="mt-5 flex items-center justify-between gap-3 text-[13px] text-slate">
           <span data-join-steplabel aria-live="polite" class="font-medium text-graphite">Étape 1 sur {steps.length}</span>
-          <span>Réponse sous 48 h ouvrées</span>
+          <span>Réponse sous 48 h ouvrées</span>
         </div>
         <ol class="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
           {steps.map((s, i) => (
@@ -101,7 +101,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         <p class="mt-4 text-[12px] leading-snug text-slate">
           Vos réponses et vos statuts sont stockés <strong class="font-semibold text-graphite">en Suisse</strong>
           (notre base de données à Zurich) et servent uniquement à traiter votre
-          demande — pas de marketing, pas de revente. Détails et droits dans
+          demande. Ils ne sont pas revendus. Détails et droits dans
           la <a href="/confidentialite/" target="_blank" rel="noopener" class="underline hover:text-graphite">politique de confidentialité<Fragment set:html={newTab} /></a>.
         </p>
       </div>
@@ -123,7 +123,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 
           <div data-field data-rule="asso_name">
             <label class={labelCls} for="f-assoName">Nom de l'association <Fragment set:html={req} /></label>
-            <input id="f-assoName" data-ctrl type="text" name="asso_name" autocomplete="organization" maxlength="80" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex : FC Lausanne" />
+            <input id="f-assoName" data-ctrl type="text" name="asso_name" autocomplete="organization" maxlength="80" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex. : FC Lausanne" />
             <p id="err-assoName" role="alert" class={errCls}></p>
           </div>
 
@@ -141,7 +141,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 
           <div data-field data-rule="member_count">
             <label class={labelCls} for="f-memberCount">Nombre de membres (environ) <Fragment set:html={req} /></label>
-            <input id="f-memberCount" data-ctrl type="text" name="member_count" inputmode="numeric" autocomplete="off" maxlength="9" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex : 45" />
+            <input id="f-memberCount" data-ctrl type="text" name="member_count" inputmode="numeric" autocomplete="off" maxlength="9" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex. : 45" />
             <p id="err-memberCount" role="alert" class={errCls}></p>
           </div>
 
@@ -158,7 +158,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
             </div>
             <div data-field>
               <label class={labelCls} for="f-commune">Commune <span class={optCls}>(facultatif)</span></label>
-              <input id="f-commune" data-ctrl type="text" name="commune" autocomplete="address-level2" maxlength="80" enterkeyhint="next" class={inputCls} placeholder="Ex : Sion" />
+              <input id="f-commune" data-ctrl type="text" name="commune" autocomplete="address-level2" maxlength="80" enterkeyhint="next" class={inputCls} placeholder="Ex. : Sion" />
             </div>
           </div>
         </div>
@@ -296,7 +296,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 
           <p class="text-[13px] leading-relaxed text-slate">
             En envoyant cette demande, vous nous demandez de l'étudier et de vous
-            recontacter à son sujet ; aucun compte n'est créé à ce stade. Aucun
+            recontacter à son sujet; aucun compte n'est créé à ce stade. Aucun
             e-mail marketing sans consentement séparé. Une notification de votre
             demande nous parvient par e-mail via Resend. Vous pouvez en demander
             la suppression à tout moment.
@@ -337,8 +337,8 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         </div>
         <h3 data-join-success-title tabindex="-1" class="mt-6 text-[24px] font-semibold tracking-[-0.016em] text-graphite focus:outline-none">Demande envoyée</h3>
         <p class="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-slate">
-          Merci. Nous vérifions les statuts de votre association et revenons vers
-          vous sous 48 heures ouvrées.
+          Merci. Nous vérifions les statuts de votre association et vous
+          répondons sous 48 h ouvrées.
         </p>
         <p data-join-success-email-line hidden class="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-slate">
           Notre réponse vous parviendra à <strong data-join-success-email class="break-all font-semibold text-graphite"></strong>.
@@ -452,7 +452,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       email: () => {
         const v = val("email");
         if (!v) return "Indiquez votre adresse e-mail.";
-        if (!EMAIL_RE.test(v)) return "Cette adresse e-mail ne semble pas valide. Vérifiez-la, par exemple : nom@exemple.ch.";
+        if (!EMAIL_RE.test(v)) return "Cette adresse e-mail ne semble pas valide. Vérifiez-la, par exemple : nom@exemple.ch.";
         return "";
       },
       statuts: () => (statutsFile ? "" : "Ajoutez les statuts de votre association (PDF ou photo)."),
@@ -496,7 +496,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       const name = (stepEls[current].querySelector("h3") || {}).textContent || "";
       const srName = document.createElement("span");
       srName.className = "sr-only";
-      srName.textContent = " : " + name.trim();
+      srName.textContent = " : " + name.trim();
       stepLabel.textContent = "Étape " + (current + 1) + " sur " + stepEls.length;
       stepLabel.append(srName);
       prevBtn.hidden = current === 0;
@@ -645,7 +645,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       fileInput.setAttribute("tabindex", "-1");
       fileName.textContent = file.name || "statuts";
       fileMeta.textContent = (KIND_LABEL[res.kind] || "Fichier") + " · " + fmtSize(file.size);
-      fileStatus.textContent = "Fichier ajouté : " + (file.name || "statuts") + ", " + fmtSize(file.size) + ".";
+      fileStatus.textContent = "Fichier ajouté : " + (file.name || "statuts") + ", " + fmtSize(file.size) + ".";
       dropzone.hidden = true;
       fileCard.hidden = false;
       setFieldError(fileField, "");
@@ -747,11 +747,11 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
         clearTimeout(timer);
         setBusy(false);
         if (err && err.name === "AbortError") {
-          showSubmitError("L'envoi prend trop de temps. Vérifiez votre connexion, puis réessayez : vos réponses sont conservées.");
+          showSubmitError("L'envoi prend trop de temps. Vérifiez votre connexion, puis réessayez : vos réponses sont conservées.");
         } else if (navigator.onLine === false) {
-          showSubmitError("Vous semblez hors ligne. Vérifiez votre connexion internet, puis réessayez : vos réponses sont conservées.");
+          showSubmitError("Vous semblez hors ligne. Vérifiez votre connexion internet, puis réessayez : vos réponses sont conservées.");
         } else {
-          showSubmitError("Impossible de joindre notre serveur. Réessayez dans un instant : vos réponses sont conservées.");
+          showSubmitError("Impossible de joindre notre serveur. Réessayez dans un instant : vos réponses sont conservées.");
         }
         return;
       }
@@ -770,7 +770,7 @@ const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
       } else if (res.status === 429) {
         showSubmitError("Une demande vient déjà d'être envoyée depuis votre connexion. Patientez une minute, puis réessayez.");
       } else {
-        showSubmitError("L'envoi a échoué. Réessayez dans un instant : vos réponses sont conservées.");
+        showSubmitError("L'envoi a échoué. Réessayez dans un instant : vos réponses sont conservées.");
       }
     }
 

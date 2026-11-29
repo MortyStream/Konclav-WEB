@@ -1,34 +1,34 @@
 ---
 const faqs = [
   {
-    question: "Combien coûte Konclav ?",
+    question: "Combien coûte Konclav?",
     answer:
-      "Konclav coûte 4 CHF par membre actif et par mois, avec un forfait minimum de 39 CHF/mois — un membre actif étant une personne connectée au moins une fois dans le mois. Un essai gratuit de 14 jours (sans carte) permet de tester. Pour les fédérations ou besoins spécifiques, une offre Sur mesure existe. Détails sur la page Tarifs.",
+      "4 CHF par membre actif et par mois, avec un forfait minimum de 39 CHF par mois. Un membre est actif s'il s'est connecté au moins une fois dans le mois. L'essai de 14 jours est gratuit et sans carte bancaire. Pour une fédération ou des besoins particuliers, nous proposons une offre sur mesure. Le détail figure sur la page Tarifs.",
   },
   {
-    question: "Konclav convient-il aux petites comme aux grandes associations ?",
+    question: "Konclav convient-il aux petites comme aux grandes associations?",
     answer:
-      "Oui. De la société de chant de 12 membres au club sportif régional de 500 membres. L'app est pensée pour rester simple à toutes les échelles — moins d'options visibles quand vous avez peu de membres, plus de filtres et de permissions quand vous grandissez.",
+      "Oui, de la société de chant de 12 membres au club sportif régional de 500 membres. Avec peu de membres, l'app affiche moins d'options; quand l'association grandit, elle propose davantage de filtres et de permissions.",
   },
   {
-    question: "Qui peut accéder à nos données ?",
+    question: "Qui peut accéder à nos données?",
     answer:
-      "Vous d'abord. Vos données sont isolées par Row Level Security au niveau base de données : aucune autre association ne peut techniquement les voir. Notre équipe technique n'y accède qu'en cas de support sollicité par votre comité ou pour assurer le fonctionnement du service. Nous ne vendons ni ne louons vos données à des tiers ; les sous-traitants techniques (hébergement, notifications) sont listés dans notre politique de confidentialité. Nous pouvons toutefois être tenus de communiquer des données en vertu d'une obligation légale.",
+      "Vos données sont cloisonnées par la base de données elle-même (Row Level Security) : aucune autre association ne peut techniquement les voir. Nous n'y accédons que pour un support demandé par votre comité ou pour assurer le fonctionnement du service. Nous ne vendons ni ne louons vos données à des tiers; nos sous-traitants techniques (hébergement, notifications) sont listés dans la politique de confidentialité. Nous pouvons toutefois être tenus de communiquer des données en vertu d'une obligation légale.",
   },
   {
-    question: "Konclav encaisse-t-il les cotisations des membres ?",
+    question: "Konclav encaisse-t-il les cotisations des membres?",
     answer:
-      "Non. Konclav est un outil de suivi, pas un prestataire de paiement. Vos membres paient comme aujourd'hui (QR-facture, BVR, virement, espèces) ; le trésorier marque dans l'app qui a payé et qui reste à recouvrer. Vous gardez votre relation bancaire et zéro frais de transaction côté Konclav.",
+      "Non. Konclav sert au suivi, ce n'est pas un prestataire de paiement. Vos membres paient comme aujourd'hui (QR-facture, virement, espèces) et le trésorier indique dans l'app qui a payé et ce qui reste à recouvrer. Vous gardez votre banque, et Konclav ne prélève aucun frais de transaction.",
   },
   {
-    question: "Si on arrête, qu'arrive-t-il à nos données ?",
+    question: "Que deviennent nos données si nous arrêtons?",
     answer:
-      "Vous récupérez vos données : sur demande, nous vous fournissons un export de vos documents, tâches, événements et de la liste de vos membres. Après votre demande de suppression, vos données sont effacées définitivement de nos serveurs sous 30 jours.",
+      "Vous les récupérez : sur demande, nous vous fournissons un export de vos documents, tâches et événements, ainsi que de la liste de vos membres. Après votre demande de suppression, les données sont effacées définitivement de nos serveurs sous 30 jours.",
   },
   {
-    question: "Konclav fonctionne-t-il avec une connexion instable ?",
+    question: "Konclav fonctionne-t-il avec une connexion instable?",
     answer:
-      "L'app mobile met vos contenus récents en cache : vous pouvez les consulter en lecture même avec une connexion faible ou intermittente. Il ne s'agit pas d'un mode « hors-ligne » complet — la création et la modification de contenus nécessitent une connexion réseau. Pratique pour les sorties scout, tournois ou week-ends en chalet, où le réseau est fluctuant.",
+      "En partie. L'app garde en mémoire vos contenus récents : vous pouvez les consulter même avec une connexion faible ou intermittente, lors d'une sortie scoute, d'un tournoi ou d'un week-end en chalet. Ce n'est pas un mode hors ligne complet, car la création et la modification de contenus nécessitent une connexion.",
   },
 ];
 ---
@@ -46,8 +46,7 @@ const faqs = [
 <section id="faq" class="px-5 py-24 sm:px-6 sm:py-32">
   <div class="mx-auto max-w-[820px]">
     <div class="text-center">
-      <p data-reveal class="t-eyebrow">FAQ</p>
-      <h2 data-reveal style="transition-delay: 60ms" class="t-section mt-3 text-balance text-graphite">Questions fréquentes.</h2>
+      <h2 data-reveal class="t-section text-balance text-graphite">Questions fréquentes.</h2>
     </div>
 
     <ul class="mt-12 border-b border-hairline sm:mt-14">

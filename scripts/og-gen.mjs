@@ -11,7 +11,7 @@ import { createRequire } from "node:module";
 
 const H1_START = "Gérez votre association dans";
 const H1_ACCENT = "une seule app.";
-const SUB = "L'intranet privé pensé pour les associations suisses.";
+const SUB = "L'intranet privé des associations suisses.";
 const PILLS = ["Fait en Suisse", "Conforme LPD", "Sans engagement"];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
