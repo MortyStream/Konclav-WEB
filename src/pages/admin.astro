@@ -214,7 +214,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       <!-- ===== PANEL : ASSOS ===== -->
       <div data-panel="orgs" role="tabpanel" hidden>
         <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-semibold tracking-tight text-ink-50">Associations provisionnées</h2>
+          <h2 class="text-xl font-semibold tracking-tight text-ink-50">Associations ouvertes</h2>
           <button type="button" data-og-refresh class="ck-pill">Rafraîchir</button>
         </div>
         <div data-og-content aria-live="polite">
@@ -547,15 +547,139 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       </div>
     </div>
 
-    <!-- ===== MODAL : résultat provisionnement ===== -->
-    <div data-modal="provision" hidden class="ck-modal" role="dialog" aria-modal="true" aria-labelledby="ck-pv-title">
+    <!-- ===== MODAL : ouvrir l'association (récapitulatif modifiable → provision_organization + provision-first-admin) ===== -->
+    <div data-modal="open-org" hidden class="ck-modal" role="dialog" aria-modal="true" aria-labelledby="ck-oo-title">
       <div class="ck-modal-back"></div>
-      <div class="ck-modal-card">
-        <div class="flex items-center justify-between gap-3 px-6 pb-1 pt-5">
-          <h3 id="ck-pv-title" class="text-[17px] font-semibold tracking-[-0.01em] text-ink-50">Asso provisionnée 🎉</h3>
+      <div class="ck-modal-card ck-modal-wide">
+        <div class="flex items-start justify-between gap-3 px-6 pb-1 pt-5">
+          <div class="min-w-0">
+            <h3 id="ck-oo-title" class="text-[17px] font-semibold tracking-[-0.01em] text-ink-50">Ouvrir l'association</h3>
+            <p data-oo-sub class="mt-0.5 truncate text-xs text-ink-500"></p>
+          </div>
           <button type="button" data-modal-close class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[11px] text-ink-400 transition-colors hover:bg-white/[0.14] hover:text-ink-50" aria-label="Fermer">✕</button>
         </div>
-        <div data-pv-body class="px-6 pb-6 pt-4 text-sm text-ink-300"></div>
+        <form data-oo-form class="space-y-5 px-6 pb-6 pt-4">
+          <p data-oo-notice hidden class="rounded-2xl bg-[#ff9f0a]/[0.12] px-4 py-3 text-[13px] leading-snug text-[#ffb340]"></p>
+          <fieldset class="space-y-3">
+            <legend class="mb-2 text-[13px] font-semibold text-ink-50">Association</legend>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Nom de l'association *</span>
+                <input data-oo-field="name" required minlength="2" maxlength="80" autocomplete="off" class="ck-input" />
+              </label>
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Type *</span>
+                <select data-oo-field="template" required class="ck-input"></select>
+                <span data-oo-hint="template" hidden class="mt-1 block text-[11px] leading-snug text-[#ffb340]"></span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Couleur principale</span>
+                <span class="flex items-center gap-2.5">
+                  <input data-oo-field="color" type="color" value="#2563eb" class="ck-color" />
+                  <span data-oo-color-hex class="font-mono text-xs text-ink-300">#2563EB</span>
+                </span>
+              </label>
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Indemnité km (CHF)</span>
+                <input data-oo-field="km" type="number" min="0" max="5" step="0.05" value="0.70" required inputmode="decimal" class="ck-input tabular-nums" />
+              </label>
+              <div class="text-xs">
+                <span id="ck-oo-tone-label" class="mb-1 block font-medium text-ink-400">Ton dans l'app</span>
+                <div class="ck-seg" role="radiogroup" aria-labelledby="ck-oo-tone-label">
+                  <label class="ck-pill ck-radio"><input type="radio" name="ck-oo-tone" value="tu" data-oo-tone class="sr-only" checked />Tutoiement</label>
+                  <label class="ck-pill ck-radio"><input type="radio" name="ck-oo-tone" value="vous" data-oo-tone class="sr-only" />Vouvoiement</label>
+                </div>
+              </div>
+            </div>
+            <label class="block text-xs">
+              <span class="mb-1 block font-medium text-ink-400">E-mail de contact de l'association <span class="font-normal text-ink-500">(facultatif)</span></span>
+              <input data-oo-field="contactEmail" type="email" maxlength="200" autocomplete="off" placeholder="info@…" class="ck-input" />
+            </label>
+          </fieldset>
+          <fieldset class="space-y-3">
+            <legend class="mb-2 text-[13px] font-semibold text-ink-50">Premier administrateur</legend>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Prénom *</span>
+                <input data-oo-field="firstName" required maxlength="80" autocomplete="off" class="ck-input" />
+              </label>
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Nom *</span>
+                <input data-oo-field="lastName" required maxlength="80" autocomplete="off" class="ck-input" />
+              </label>
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Fonction dans l'association *</span>
+                <select data-oo-field="role" required class="ck-input"></select>
+                <span data-oo-hint="role" hidden class="mt-1 block text-[11px] leading-snug text-[#ffb340]"></span>
+              </label>
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Téléphone <span class="font-normal text-ink-500">(facultatif)</span></span>
+                <input data-oo-field="phone" type="tel" maxlength="40" autocomplete="off" class="ck-input" />
+              </label>
+            </div>
+            <label class="block text-xs">
+              <span class="mb-1 block font-medium text-ink-400">E-mail *</span>
+              <input data-oo-field="email" type="email" required maxlength="200" autocomplete="off" class="ck-input" />
+              <span class="mt-1 block text-[11px] text-ink-500">Adresse de connexion du premier admin : l'invitation y sera envoyée.</span>
+            </label>
+          </fieldset>
+          <details class="rounded-2xl bg-white/[0.04]">
+            <summary class="cursor-pointer select-none px-4 py-3 text-xs font-medium text-ink-300 hover:text-ink-50">Options avancées</summary>
+            <div class="px-4 pb-4">
+              <label class="block text-xs">
+                <span class="mb-1 block font-medium text-ink-400">Identifiant de l'association (slug) <span class="font-normal text-ink-500">(facultatif)</span></span>
+                <input data-oo-field="slug" maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" autocomplete="off" spellcheck="false" placeholder="calculé depuis le nom" class="ck-input font-mono" />
+                <span class="mt-1 block text-[11px] text-ink-500">Lettres minuscules, chiffres et tirets. Vide = calculé par l'app.</span>
+              </label>
+            </div>
+          </details>
+          <div class="rounded-2xl bg-white/[0.04] p-4 text-xs leading-relaxed text-ink-400">
+            <p class="mb-2 font-medium text-ink-200">Ce qui va se passer</p>
+            <ol class="space-y-1.5" data-oo-steps>
+              <li data-oo-step="1" class="flex gap-2.5"><span data-oo-step-icon class="ck-step">1</span><span>L'association est créée dans l'app : vocabulaire du type, réglages, dossiers de documents, catégories de cotisation.</span></li>
+              <li data-oo-step="2" class="flex gap-2.5"><span data-oo-step-icon class="ck-step">2</span><span>Le compte du premier admin est créé et l'invitation part par e-mail. Aucun mot de passe : la personne le choisit dans l'app avec « Mot de passe oublié ? ».</span></li>
+              <li data-oo-step="3" class="flex gap-2.5"><span data-oo-step-icon class="ck-step">3</span><span>La demande passe en « Acceptée » ; la fiche client et les e-mails d'onboarding sont préparés.</span></li>
+            </ol>
+          </div>
+          <div data-oo-error role="alert" hidden class="rounded-2xl bg-[#ff453a]/[0.12] px-4 py-3 text-sm leading-snug text-[#ff6961]"></div>
+          <div class="sticky bottom-0 z-10 -mx-6 -mb-6 mt-2 flex flex-wrap justify-end gap-2 bg-ink-900/90 px-6 pb-6 pt-3 backdrop-blur-xl">
+            <button type="button" data-modal-close class="rounded-full bg-white/[0.08] px-4 py-2 text-sm font-medium text-ink-50 transition-colors hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60">Annuler</button>
+            <button type="button" data-oo-retry hidden class="rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60">Réessayer la création du compte</button>
+            <button type="submit" data-oo-submit class="rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60">Ouvrir l'association</button>
+          </div>
+        </form>
+        <div data-oo-done hidden class="px-6 pb-6 pt-4 text-sm text-ink-300" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- ===== MODAL : refus d'une demande (raison interne + suppression des statuts) ===== -->
+    <div data-modal="refuse" hidden class="ck-modal" role="dialog" aria-modal="true" aria-labelledby="ck-rf-title">
+      <div class="ck-modal-back"></div>
+      <div class="ck-modal-card" style="max-width: 30rem;">
+        <form data-rf-form class="px-6 pb-6 pt-6">
+          <div class="flex items-start gap-3.5">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#ff453a]/[0.16] text-lg text-[#ff6961]" aria-hidden="true">✕</span>
+            <div class="min-w-0 flex-1">
+              <h3 id="ck-rf-title" class="text-[17px] font-semibold tracking-[-0.01em] text-ink-50">Refuser la demande ?</h3>
+              <p data-rf-sub class="mt-1 text-sm leading-relaxed text-ink-400"></p>
+            </div>
+          </div>
+          <label class="mt-5 block text-xs">
+            <span class="mb-1 block font-medium text-ink-400">Raison interne <span class="font-normal text-ink-500">(facultatif)</span></span>
+            <textarea data-rf-reason rows="3" maxlength="1000" class="ck-input" placeholder="Ex. statuts non signés, association pas encore fondée…"></textarea>
+          </label>
+          <p class="mt-1.5 text-[11px] text-ink-500">Elle reste dans le cockpit : rien n'est envoyé au demandeur.</p>
+          <p data-rf-file hidden class="mt-4 rounded-2xl bg-white/[0.04] px-4 py-3 text-xs leading-relaxed text-ink-300"></p>
+          <p data-rf-error role="alert" hidden class="mt-3 text-sm text-[#ff453a]"></p>
+          <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" data-modal-close class="rounded-full bg-white/[0.08] px-4 py-2 text-sm font-medium text-ink-50 transition-colors hover:bg-white/[0.12]">Annuler</button>
+            <button type="submit" data-rf-ok class="rounded-full bg-[#ff453a]/[0.16] px-4 py-2 text-sm font-medium text-[#ff6961] transition-colors hover:bg-[#ff453a]/[0.24] disabled:cursor-not-allowed disabled:opacity-60">Refuser la demande</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -615,7 +739,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
           <div class="mb-3 flex flex-wrap gap-4 text-[11px] text-ink-400">
             <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full bg-[#ff453a]"></span>Échéance facture</span>
             <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full bg-accent-400"></span>Facture d'abonnement</span>
-            <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full bg-[#ffd60a]"></span>Relance lead</span>
+            <span class="flex items-center gap-1.5"><span class="inline-block h-2 w-2 rounded-full bg-[#ffd60a]"></span>Relance demande</span>
           </div>
           <div data-cal-grid></div>
         </div>
@@ -638,7 +762,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     <div data-modal="cmdk" hidden class="ck-modal" role="dialog" aria-modal="true" aria-label="Recherche globale">
       <div class="ck-modal-back"></div>
       <div class="ck-modal-card ck-cmdk" style="max-width: 36rem; align-self: flex-start; margin-top: 12vh;">
-        <input data-ck-q type="search" placeholder="Rechercher un lead, un client, une facture…"
+        <input data-ck-q type="search" placeholder="Rechercher une demande, un client, une facture…"
           class="w-full bg-transparent px-5 py-4 text-[17px] text-ink-50 placeholder:text-ink-500 focus:outline-none" />
         <ul data-ck-results class="max-h-80 overflow-y-auto border-t border-white/[0.08] p-2"></ul>
       </div>
@@ -704,7 +828,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
           <button type="button" data-modal-close class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.08] text-[11px] text-ink-400 transition-colors hover:bg-white/[0.14] hover:text-ink-50" aria-label="Fermer">✕</button>
         </div>
         <div class="space-y-3 px-6 pb-6 pt-4">
-          <p class="text-xs text-ink-500">Envoyés automatiquement à chaque provisionnement d'asso. Variables : <code class="rounded-md bg-white/[0.08] px-1">{"{prenom}"}</code> et <code class="rounded-md bg-white/[0.08] px-1">{"{asso}"}</code>. Le délai est en jours.</p>
+          <p class="text-xs text-ink-500">Programmés automatiquement à chaque ouverture d'association. Variables : <code class="rounded-md bg-white/[0.08] px-1">{"{prenom}"}</code> et <code class="rounded-md bg-white/[0.08] px-1">{"{asso}"}</code>. Le délai est en jours.</p>
           <div data-onb-list class="space-y-3"></div>
           <p data-onb-error role="alert" hidden class="text-sm text-[#ff453a]"></p>
           <div class="sticky bottom-0 z-10 -mx-6 -mb-6 mt-2 flex justify-end gap-2 bg-ink-900/90 px-6 pb-6 pt-3 backdrop-blur-xl">
@@ -847,6 +971,8 @@ const ADMIN_EMAIL = "contact@konclav.ch";
   /* Champs : remplissage gris, sans bordure, anneau accent net au focus */
   .ck-input { width: 100%; border: 0; border-radius: 12px; background: rgba(255,255,255,.07); padding: .65rem .85rem; font-size: .875rem; color: var(--color-ink-50); transition: background-color .15s; }
   .ck-input::placeholder { color: var(--color-ink-500); }
+  .ck-input:disabled, fieldset:disabled .ck-color, fieldset:disabled .ck-radio { opacity: .5; cursor: not-allowed; }
+  [data-oo-form] select.ck-input:required:invalid { color: var(--color-ink-500); }
   [data-sc-field]::placeholder { color: var(--color-ink-400); }
   main[data-cockpit] :is(input, textarea, select):focus-visible { outline: 2px solid var(--color-accent-400); outline-offset: 0; }
   main[data-cockpit] input[type="checkbox"]:focus-visible { outline-offset: 2px; }
@@ -950,7 +1076,21 @@ const ADMIN_EMAIL = "contact@konclav.ch";
   .ck-copy-btn { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.08); font-family: var(--font-display); font-size: 11px; font-weight: 500; color: var(--color-ink-300); transition: color .15s, background-color .15s; }
   .ck-copy-btn:hover { color: var(--color-ink-50); background: rgba(255,255,255,.14); }
   .ck-copy-btn.is-copied { color: #30d158; background: rgba(48,209,88,.14); }
-  @media (prefers-reduced-motion: reduce) { .ck-skel::after, .ck-live-dot { animation: none; } }
+  /* Ouverture d'une association : ton (radios en contrôle segmenté), couleur, étapes */
+  .ck-radio { position: relative; cursor: pointer; }
+  .ck-seg .ck-radio:has(input:checked) { background: var(--color-ink-800); color: var(--color-ink-50); box-shadow: 0 1px 3px rgba(0,0,0,.5), inset 0 0 0 .5px rgba(255,255,255,.08); }
+  .ck-seg .ck-radio:has(input:focus-visible) { outline: 2px solid var(--color-accent-400); outline-offset: -2px; }
+  .ck-color { width: 2.75rem; height: 2.5rem; flex: none; border: 0; border-radius: 12px; background: rgba(255,255,255,.07); padding: 5px; cursor: pointer; }
+  .ck-color::-webkit-color-swatch-wrapper { padding: 0; }
+  .ck-color::-webkit-color-swatch { border: 0; border-radius: 8px; }
+  .ck-color::-moz-color-swatch { border: 0; border-radius: 8px; }
+  .ck-step { display: inline-flex; flex: none; width: 18px; height: 18px; margin-top: 1px; align-items: center; justify-content: center; border-radius: 999px; background: rgba(255,255,255,.08); font-size: 10px; font-weight: 600; color: var(--color-ink-400); }
+  .ck-step.is-run { background: rgba(10,132,255,.18); color: #409cff; }
+  .ck-step.is-ok { background: rgba(48,209,88,.16); color: #30d158; }
+  .ck-step.is-err { background: rgba(255,69,58,.16); color: #ff6961; }
+  .ck-spin { width: 9px; height: 9px; border-radius: 999px; border: 1.5px solid currentColor; border-right-color: transparent; animation: ck-spin .8s linear infinite; }
+  @keyframes ck-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .ck-skel::after, .ck-live-dot, .ck-spin { animation: none; } }
   /* Toasts : capsule graphite (même règle que .cp-toast de l'espace client) */
   .ck-toasts { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: .5rem; width: min(92vw, 28rem); pointer-events: none; }
   .ck-toast { pointer-events: auto; max-width: 100%; border-radius: 22px; border: 1px solid rgba(255,255,255,.08); background: var(--color-ink-800); padding: .6rem 1.15rem; font-size: .8125rem; font-weight: 500; line-height: 1.35; color: var(--color-ink-50); box-shadow: 0 6px 20px rgba(0,0,0,.4); transition: opacity .3s; animation: ck-toast-in .25s cubic-bezier(0.16, 1, 0.3, 1); }
@@ -1458,12 +1598,15 @@ const ADMIN_EMAIL = "contact@konclav.ch";
 
     // ===== Modal helpers =====
     const modals = root.querySelectorAll("[data-modal]");
+    // Pendant l'ouverture d'une association, son modal reste affiché (appels en cours)
+    const openingRunning = () => !!(ooCtx && ooCtx.running);
     function openModal(name) {
+      if (openingRunning() && name !== "open-org") return;
       modals.forEach((m) => { m.hidden = m.dataset.modal !== name; });
       const m = root.querySelector('[data-modal="' + name + '"]');
-      if (m) { const inp = m.querySelector("input, select, textarea"); if (inp) inp.focus(); }
+      if (m) { const inp = m.querySelector("input:not(:disabled), select:not(:disabled), textarea:not(:disabled)"); if (inp) inp.focus(); }
     }
-    function closeModals() { modals.forEach((m) => (m.hidden = true)); }
+    function closeModals() { modals.forEach((m) => { if (m.dataset.modal === "open-org" && openingRunning()) return; m.hidden = true; }); }
     root.addEventListener("click", (e) => {
       if (e.target.closest("[data-modal-close]") || e.target.classList.contains("ck-modal-back")) closeModals();
     });
@@ -1472,13 +1615,77 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     // =========================================================
     // ============ MODULE 1 : INSCRIPTIONS (LEADS) ============
     // =========================================================
+    // Valeurs stockées inchangées (new/contacted/converted/declined) ; libellés = vocabulaire du brief app
     const STATUSES = [
-      { value: "new", label: "Nouveau", color: "#0a84ff" },
-      { value: "contacted", label: "Contacté", color: "#ffd60a" },
-      { value: "converted", label: "Converti", color: "#30d158" },
-      { value: "declined", label: "Refusé", color: "#98989d" },
+      { value: "new", label: "Reçue", plural: "Reçues", color: "#0a84ff" },
+      { value: "contacted", label: "En vérification", plural: "En vérification", color: "#ffd60a" },
+      { value: "converted", label: "Acceptée", plural: "Acceptées", color: "#30d158" },
+      { value: "declined", label: "Refusée", plural: "Refusées", color: "#98989d" },
     ];
-    const statusOf = (v) => STATUSES.find((s) => s.value === v) || { value: v, label: v, color: "#98989d" };
+    // « provisioned » : valeur historique (une ligne) = demande acceptée
+    const normStatus = (v) => (v === "provisioned" ? "converted" : v);
+    const statusOf = (v) => STATUSES.find((s) => s.value === normStatus(v)) || { value: v, label: v, plural: v, color: "#98989d" };
+    // Libellés stockés dans les anciens lead_events (« Statut → Contacté ») → vocabulaire actuel à l'affichage
+    const LEGACY_STATUS_LABELS = { "Nouveau": "Reçue", "Contacté": "En vérification", "Converti": "Acceptée", "Refusé": "Refusée" };
+    const relabelDetail = (d) => String(d || "").replace(/^Statut → (Nouveau|Contacté|Converti|Refusé)$/, (_, x) => "Statut → " + LEGACY_STATUS_LABELS[x]);
+    const isAcceptEvent = (ev) => ev.type === "provisioned" || (ev.type === "status_change" && /(Converti|Acceptée)$/.test(ev.detail || ""));
+
+    // Demandes d'ouverture : listes fermées du formulaire (codes = valeurs attendues par l'app)
+    const ASSO_TYPES = [
+      { value: "sport", label: "Club de sport" },
+      { value: "musique", label: "Musique et chant" },
+      { value: "culture", label: "Culture et théâtre" },
+      { value: "societe_locale", label: "Société locale" },
+      { value: "parti", label: "Parti ou section" },
+      { value: "autre", label: "Autre" },
+    ];
+    const ASSO_ROLES = [
+      { value: "president", label: "Président·e" },
+      { value: "vice_president", label: "Vice-président·e" },
+      { value: "tresorier", label: "Trésorier·ère" },
+      { value: "secretaire", label: "Secrétaire" },
+      { value: "comite", label: "Membre du comité" },
+      { value: "membre", label: "Autre membre" },
+    ];
+    const typeLabel = (v) => (ASSO_TYPES.find((t) => t.value === v) || {}).label || "";
+    const roleCodeLabel = (v) => (ASSO_ROLES.find((r) => r.value === v) || {}).label || "";
+    const leadRoleLabel = (l) => roleCodeLabel(l.role) || l.role || "";
+    const isOuverture = (l) => l.form_kind === "ouverture";
+    // mailto: sans ? & # % bruts (autorisés dans une adresse, ils ajouteraient des destinataires ou un sujet)
+    const mailtoHref = (e) => "mailto:" + String(e || "").replace(/[?&#%]/g, (c) => encodeURIComponent(c));
+    const fold = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    // Anciens leads : fonction en texte libre → correspondance devinée, sinon null (Kévin choisit)
+    function guessRole(raw) {
+      if (ASSO_ROLES.some((r) => r.value === raw)) return raw;
+      const s = fold(raw);
+      if (!s) return null;
+      if (/vice/.test(s)) return "vice_president";
+      if (/presiden/.test(s)) return "president";
+      if (/tresor|caissi/.test(s)) return "tresorier";
+      if (/secretai/.test(s)) return "secretaire";
+      if (/comite/.test(s)) return "comite";
+      if (/^membre/.test(s)) return "membre";
+      return null;
+    }
+    // Anciens leads (pas de type) : déduit du nom et de l'activité, à confirmer dans le récapitulatif
+    function guessType(l) {
+      if (ASSO_TYPES.some((t) => t.value === l.asso_type)) return l.asso_type;
+      const s = fold((l.asso_name || "") + " " + (l.activity || ""));
+      if (/\b(choeur|chorale|chant|harmonie|fanfare|musique|orchestre)/.test(s)) return "musique";
+      if (/\b(theatre|culture|cinema|ludotheque|patrimoine|musee|danse)/.test(s)) return "culture";
+      if (/\b(fc|club|ski|tennis|gym|football|hockey|volley|basket|alpin|sport|natation|velo)/.test(s)) return "sport";
+      if (/\b(parti|plr|udc|ps|verts)\b/.test(s)) return "parti";
+      if (/\b(jeunesse|societe|amicale|village|quartier)/.test(s)) return "societe_locale";
+      return null;
+    }
+    const fmtSize = (n) => { const b = Number(n) || 0; return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko"; };
+    const fmtDateTime = (s) => s ? new Date(s).toLocaleString("fr-CH", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
+    const MIME_LABELS = { "application/pdf": "PDF", "image/jpeg": "JPEG", "image/png": "PNG", "image/webp": "WEBP", "image/heic": "HEIC", "image/heif": "HEIF" };
+    // État d'ouverture dans l'app
+    const isOpened = (l) => !!(l.provisioned_org_id && l.provisioned_user_id); // les deux appels ont abouti
+    const isPartial = (l) => !!l.provisioned_org_id && !l.provisioned_user_id && normStatus(l.status) !== "converted"; // asso créée, compte admin en attente
+    const isLegacyOpened = (l) => !!l.provisioned_org_id && !l.provisioned_user_id && normStatus(l.status) === "converted"; // ancien provisionnement (cockpit-orgs)
+
     let leads = [];
     let leadFilter = "all";
     let leadView = "list";
@@ -1504,14 +1711,10 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     }
     function renderLeads() {
       const counts = { all: leads.length };
-      STATUSES.forEach((s) => { counts[s.value] = leads.filter((l) => l.status === s.value).length; });
+      STATUSES.forEach((s) => { counts[s.value] = leads.filter((l) => normStatus(l.status) === s.value).length; });
 
-      // Funnel : Nouveau → Contacté → Converti (Refusé à part), avec taux de passage
-      const FUNNEL = [
-        { key: "new", label: "Nouveaux" },
-        { key: "contacted", label: "Contactés" },
-        { key: "converted", label: "Convertis" },
-      ];
+      // Entonnoir : Reçues → En vérification → Acceptées (Refusées à part), avec taux de passage
+      const FUNNEL = STATUSES.slice(0, 3).map((s) => ({ key: s.value, label: s.plural }));
       const declined = counts.declined || 0;
       const funnelMax = Math.max(1, ...FUNNEL.map((f) => counts[f.key] || 0));
       const totalForRate = (counts.new || 0) + (counts.contacted || 0) + (counts.converted || 0);
@@ -1523,7 +1726,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         const prev = idx > 0 ? (counts[FUNNEL[idx - 1].key] || 0) : null;
         const widthPct = n ? Math.max(8, Math.round((n / funnelMax) * 100)) : 0;
         const passRate = prev !== null && prev > 0 ? Math.round((n / prev) * 100) : null;
-        const color = STATUSES.find((s) => s.value === f.key)?.color || "#0a84ff";
+        const color = statusOf(f.key).color;
         const on = leadFilter === f.key;
         return '<button type="button" data-filter="' + f.key + '" aria-pressed="' + (on ? "true" : "false") + '" class="ck-funnel-step group flex-1 rounded-2xl p-4 text-left transition-colors ' +
           (on ? "bg-white/[0.08] ring-1 ring-inset ring-white/15" : "bg-white/[0.04] hover:bg-white/[0.07]") + '">' +
@@ -1537,23 +1740,26 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       statsEl.innerHTML =
         '<div class="rounded-[20px] bg-ink-900 p-5">' +
         '<div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">' +
-        '<h3 class="text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Pipeline · ' + counts.all + " lead" + (counts.all > 1 ? "s" : "") + "</h3>" +
-        '<p class="text-xs text-ink-400">Taux de conversion <span class="ml-1 font-semibold text-ink-50 tabular-nums">' + overallRate + "%</span>" +
-        (declined > 0 ? ' <span class="ml-2 text-ink-500">· ' + declined + " refusé" + (declined > 1 ? "s" : "") + "</span>" : "") + "</p>" +
+        '<h3 class="text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Pipeline · ' + counts.all + " demande" + (counts.all > 1 ? "s" : "") + "</h3>" +
+        '<p class="text-xs text-ink-400">Taux d\'acceptation <span class="ml-1 font-semibold text-ink-50 tabular-nums">' + overallRate + "%</span>" +
+        (declined > 0 ? ' <span class="ml-2 text-ink-500">· ' + declined + " refusée" + (declined > 1 ? "s" : "") + "</span>" : "") + "</p>" +
         "</div>" +
         '<div class="flex flex-col gap-3 sm:flex-row">' +
         funnelStep(FUNNEL[0], 0) + arrow + funnelStep(FUNNEL[1], 1) + arrow + funnelStep(FUNNEL[2], 2) +
         "</div></div>";
-      filtersEl.innerHTML = [{ value: "all", label: "Tous" }].concat(STATUSES).map((s) => {
+      filtersEl.innerHTML = [{ value: "all", plural: "Toutes" }].concat(STATUSES).map((s) => {
         const on = leadFilter === s.value;
-        return '<button type="button" data-filter="' + s.value + '" class="ck-pill' + (on ? " ck-pill-on" : "") + '">' + esc(s.label) + (s.value === "all" ? "" : " · " + (counts[s.value] || 0)) + "</button>";
+        return '<button type="button" data-filter="' + s.value + '" class="ck-pill' + (on ? " ck-pill-on" : "") + '">' + esc(s.plural) + (s.value === "all" ? "" : " · " + (counts[s.value] || 0)) + "</button>";
       }).join("");
       if (focusLeadId) leadView = "list";
       syncViewPills();
       if (leadView === "kanban") { renderKanban(); return; }
-      const shown = leadFilter === "all" ? leads : leads.filter((l) => l.status === leadFilter);
+      // Les fiches ouvertes le restent après un re-rendu (changement de statut, action…)
+      const openIds = Array.from(listEl.querySelectorAll("details[data-lead][open]")).map((d) => d.dataset.lead);
+      const shown = leadFilter === "all" ? leads : leads.filter((l) => normStatus(l.status) === leadFilter);
       emptyEl.hidden = shown.length > 0;
       listEl.innerHTML = shown.map(leadCard).join("");
+      openIds.forEach((id) => { const d = listEl.querySelector('[data-lead="' + id + '"]'); if (d) d.open = true; });
       if (focusLeadId) {
         const card = listEl.querySelector('[data-lead="' + focusLeadId + '"]');
         if (card) { card.open = true; card.scrollIntoView({ block: "center" }); }
@@ -1561,28 +1767,76 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       }
     }
     let focusLeadId = null;
-    function leadCard(l) {
-      const st = statusOf(l.status);
-      const date = new Date(l.created_at).toLocaleDateString("fr-CH", { day: "2-digit", month: "short", year: "numeric" });
-      const options = STATUSES.map((s) => '<option value="' + s.value + '"' + (s.value === l.status ? " selected" : "") + ">" + s.label + "</option>").join("");
+
+    const BTN_PRIMARY = "rounded-full bg-ink-50 px-3.5 py-1.5 text-xs font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60";
+    const BTN_SECONDARY = "rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-ink-50 transition-colors hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-60";
+    const BTN_DANGER = "rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-[#ff7b72] transition-colors hover:bg-[#ff453a]/[0.16] disabled:cursor-not-allowed disabled:opacity-60";
+    const BADGE = "whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium";
+    // Pastille « app » d'une demande (liste + kanban)
+    function appBadge(l, extraCls) {
+      if (isOpened(l) && l.invite_email_sent === false) return '<span class="' + BADGE + " bg-[#ff9f0a]/[0.14] text-[#ffb340]" + (extraCls || "") + '">Invitation à renvoyer</span>';
+      if (isOpened(l) || isLegacyOpened(l)) return '<span class="' + BADGE + " bg-[#30d158]/[0.14] text-[#30d158]" + (extraCls || "") + '">App ✓</span>';
+      if (isPartial(l)) return '<span class="' + BADGE + " bg-[#ff9f0a]/[0.14] text-[#ffb340]" + (extraCls || "") + '">Compte admin à créer</span>';
+      return "";
+    }
+    const OUV_BADGE = '<span class="shrink-0 rounded-full bg-accent-500/[0.14] px-2 py-0.5 text-[10px] font-medium text-accent-400"><span class="sm:hidden">Ouverture</span><span class="max-sm:hidden">Demande d\'ouverture</span></span>';
+    const docIcon = (cls) => svgIcon('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>', cls);
+
+    function statutsRow(l) {
+      const icon = '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-ink-400">' + docIcon("h-5 w-5") + "</span>";
+      if (!l.statuts_path) {
+        return '<div class="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-4 py-3" data-statuts-row>' + icon +
+          '<div class="min-w-0 flex-1"><p class="text-ink-300">Statuts supprimés</p>' +
+          '<p class="truncate text-xs text-ink-500">' + (l.statuts_filename ? esc(l.statuts_filename) + " · " : "") + "retirés du stockage au refus de la demande</p></div></div>";
+      }
+      const name = l.statuts_filename || "statuts";
+      const meta = ["Statuts", MIME_LABELS[l.statuts_mime] || "fichier", l.statuts_size ? fmtSize(l.statuts_size) : ""].filter(Boolean).join(" · ");
+      return '<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-white/[0.04] px-4 py-3" data-statuts-row>' + icon +
+        '<div class="min-w-0 grow basis-48"><p class="truncate text-ink-50" title="' + esc(name) + '">' + esc(name) + '</p><p class="text-xs text-ink-500">' + esc(meta) + "</p></div>" +
+        '<div class="flex shrink-0 flex-wrap gap-2 max-sm:ml-[3.25rem]">' +
+        (normStatus(l.status) === "declined" ? '<button type="button" data-statuts-delete class="' + BTN_DANGER + '">Supprimer les statuts</button>' : "") +
+        '<button type="button" data-statuts-view class="' + BTN_SECONDARY + '">Voir les statuts</button></div>' +
+        '<p data-statuts-fallback hidden class="basis-full text-xs text-ink-400"></p>' +
+        "</div>";
+    }
+    function openingBlock(l) {
+      if (isOpened(l)) {
+        const sent = l.invite_email_sent !== false;
+        return '<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-4 py-3 ' + (sent ? "bg-[#30d158]/[0.10]" : "bg-[#ff9f0a]/[0.12]") + '" data-opening-state>' +
+          '<p class="min-w-0 grow basis-56 text-[13px] leading-snug ' + (sent ? "text-[#30d158]" : "text-[#ffb340]") + '">Association ouverte dans l\'app' +
+          (l.provisioned_at ? " le " + esc(fmtDate(l.provisioned_at)) : "") + " · " + (sent ? "invitation envoyée" : "l'e-mail d'invitation n'est pas parti") + "</p>" +
+          '<button type="button" data-lead-resend class="' + (sent ? BTN_SECONDARY : BTN_PRIMARY) + '">Renvoyer l\'invitation</button></div>';
+      }
+      if (isPartial(l)) {
+        return '<div class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-[#ff9f0a]/[0.12] px-4 py-3" data-opening-state>' +
+          '<p class="min-w-0 grow basis-56 text-[13px] leading-snug text-[#ffb340]">L\'association existe dans l\'app, mais le compte du premier admin n\'est pas encore créé.</p>' +
+          '<button type="button" data-lead-open class="' + BTN_PRIMARY + '">Reprendre l\'ouverture</button></div>';
+      }
+      if (isLegacyOpened(l)) return '<p class="text-xs text-[#30d158]" data-opening-state>Ouverte dans l\'app (ancien provisionnement).</p>';
+      return "";
+    }
+    function ouvertureDetails(l) {
+      const dash = '<span class="text-ink-500">—</span>';
+      const item = (label, html) => '<div class="min-w-0"><dt class="text-[11px] font-medium text-ink-500">' + label + '</dt><dd class="mt-0.5 break-words text-ink-200">' + (html || dash) + "</dd></div>";
+      const place = [l.canton, l.commune].filter(Boolean).join(" · ");
+      const role = leadRoleLabel(l);
+      return '<dl class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">' +
+        item("Type", esc(typeLabel(l.asso_type))) +
+        item("Membres (environ)", l.member_count ? esc(l.member_count) : "") +
+        item("Canton · commune", esc(place)) +
+        item("Demandeur", esc(((l.first_name || "") + " " + (l.last_name || "")).trim()) + (role ? ' <span class="text-ink-500">· ' + esc(role) + "</span>" : "")) +
+        item("E-mail", l.email ? '<a class="text-accent-400 underline decoration-accent-400/40 underline-offset-2" href="' + esc(mailtoHref(l.email)) + '">' + esc(l.email) + "</a>" : "") +
+        item("Téléphone", l.phone ? '<a class="text-ink-200 hover:text-ink-50" href="tel:' + esc(String(l.phone).replace(/[^\d+]/g, "")) + '">' + esc(l.phone) + "</a>" : "") +
+        "</dl>" +
+        (l.message ? '<div><p class="mb-1 text-[11px] font-medium text-ink-500">Message</p><p class="whitespace-pre-wrap break-words rounded-2xl bg-white/[0.04] px-4 py-3 leading-relaxed text-ink-200">' + esc(l.message) + "</p></div>" : "") +
+        statutsRow(l) +
+        (l.consent_at ? '<p class="text-[11px] text-ink-500">Conditions et politique de confidentialité acceptées le ' + esc(fmtDateTime(l.consent_at)) + ".</p>" : "");
+    }
+    function legacyDetails(l) {
       const modules = Array.isArray(l.modules) && l.modules.length
         ? l.modules.map((m) => '<span class="rounded-full bg-white/[0.08] px-2 py-0.5 text-[11px] text-ink-300">' + esc(m) + "</span>").join(" ")
         : '<span class="text-ink-500">—</span>';
-      let firstTail = true;
-      const tailMl = () => { if (!firstTail) return ""; firstTail = false; return " max-sm:ml-6"; };
-      const tint = tintText(st.color);
-      return '<details class="group rounded-[20px] bg-ink-900" data-lead="' + esc(l.id) + '">' +
-        '<summary class="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 [&::-webkit-details-marker]:hidden">' +
-        '<span class="h-2 w-2 shrink-0 rounded-full" style="background:' + st.color + '"></span>' +
-        '<span class="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)]"><span class="block truncate text-sm font-semibold text-ink-50">' + esc(l.asso_name) + "</span>" +
-        '<span class="block truncate text-xs text-ink-500">' + esc(l.canton) + " · " + esc(l.member_count) + " membres · " + date + "</span></span>" +
-        (l.next_action_at ? '<span class="whitespace-nowrap text-[11px] font-medium' + tailMl() + " " + (l.next_action_at <= todayISO() ? "text-[#ff453a]" : "text-ink-500") + '">🔔 ' + fmtDate(l.next_action_at) + "</span>" : "") +
-        (l.provisioned_org_id ? '<span class="whitespace-nowrap rounded-full bg-[#30d158]/[0.14] px-2 py-0.5 text-[10px] font-medium text-[#30d158]' + tailMl() + '">App ✓</span>' : "") +
-        '<span class="hidden text-xs text-ink-400 sm:inline">' + esc(l.first_name + " " + l.last_name) + "</span>" +
-        '<select data-status class="rounded-full border-0 bg-white/[0.08] py-1.5 pl-3 pr-2 text-xs font-medium text-ink-50' + tailMl() + '" style="background-color:' + st.color + '26;color:' + tint + '">' + options + "</select>" +
-        "</summary>" +
-        '<div class="space-y-4 border-t border-white/[0.08] px-5 py-4 text-sm">' +
-        '<p><span class="text-ink-500">Contact :</span> <a class="text-accent-400 underline decoration-accent-400/40 underline-offset-2" href="mailto:' + esc(l.email) + '">' + esc(l.email) + "</a>" +
+      return '<p><span class="text-ink-500">Contact :</span> <a class="text-accent-400 underline decoration-accent-400/40 underline-offset-2" href="' + esc(mailtoHref(l.email)) + '">' + esc(l.email) + "</a>" +
         (l.phone ? ' · <span class="text-ink-200">' + esc(l.phone) + "</span>" : "") +
         ' · <span class="text-ink-400">' + esc(l.role) + "</span></p>" +
         '<p><span class="text-ink-500">Activité :</span> <span class="text-ink-200">' + esc(l.activity) + "</span></p>" +
@@ -1590,20 +1844,55 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         '<p class="flex flex-wrap items-center gap-1.5"><span class="text-ink-500">Modules :</span> ' + modules + "</p>" +
         (l.legal_form || l.source
           ? '<p class="text-xs text-ink-500">' + esc([l.legal_form, l.source && "via " + l.source].filter(Boolean).join(" · ")) + "</p>"
+          : "");
+    }
+    function leadCard(l) {
+      const st = statusOf(l.status);
+      const ns = normStatus(l.status);
+      const ouv = isOuverture(l);
+      const date = fmtDate(l.created_at);
+      const options = STATUSES.map((s) => '<option value="' + s.value + '"' + (s.value === ns ? " selected" : "") + ">" + s.label + "</option>").join("");
+      let firstTail = true;
+      const tailMl = () => { if (!firstTail) return ""; firstTail = false; return " max-sm:ml-6"; };
+      const tint = tintText(st.color);
+      const sub = ouv
+        ? [typeLabel(l.asso_type), l.member_count ? l.member_count + " membres" : "", [l.canton, l.commune].filter(Boolean).join(" · "), date]
+        : [l.canton, l.member_count != null && l.member_count !== "" ? l.member_count + " membres" : "", date];
+      // Action principale selon l'étape : Reçue → vérifier ; En vérification → ouvrir l'association
+      let primary = "";
+      if (ns === "new") primary = '<button type="button" data-lead-verify class="' + BTN_PRIMARY + '">Passer en vérification</button>';
+      else if (ns === "contacted" && !isPartial(l)) primary = '<button type="button" data-lead-open class="' + BTN_PRIMARY + '">Ouvrir l\'association</button>';
+      else if (ns === "converted" && !l.provisioned_org_id) primary = '<button type="button" data-lead-open class="' + BTN_SECONDARY + '">Ouvrir l\'association</button>';
+      const refuse = (ns === "new" || ns === "contacted") && !l.provisioned_org_id ? '<button type="button" data-lead-refuse class="' + BTN_DANGER + '">Refuser</button>' : "";
+      const badge = appBadge(l) ? appBadge(l, tailMl()) : "";
+      return '<details class="group rounded-[20px] bg-ink-900" data-lead="' + esc(l.id) + '" data-lead-kind="' + (ouv ? "ouverture" : "lead") + '">' +
+        '<summary class="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 [&::-webkit-details-marker]:hidden">' +
+        '<span class="h-2 w-2 shrink-0 rounded-full" style="background:' + st.color + '"></span>' +
+        '<span class="min-w-0 flex-1 max-sm:basis-[calc(100%-1.5rem)]"><span class="flex min-w-0 items-center gap-2"><span class="truncate text-sm font-semibold text-ink-50">' + esc(l.asso_name) + "</span>" + (ouv ? OUV_BADGE : "") + "</span>" +
+        '<span class="block truncate text-xs text-ink-500">' + esc(sub.filter(Boolean).join(" · ")) + "</span></span>" +
+        (l.next_action_at ? '<span class="whitespace-nowrap text-[11px] font-medium' + tailMl() + " " + (l.next_action_at <= todayISO() ? "text-[#ff453a]" : "text-ink-500") + '">🔔 ' + fmtDate(l.next_action_at) + "</span>" : "") +
+        badge +
+        '<span class="hidden text-xs text-ink-400 sm:inline">' + esc(((l.first_name || "") + " " + (l.last_name || "")).trim()) + "</span>" +
+        '<select data-status aria-label="Statut de la demande" class="rounded-full border-0 bg-white/[0.08] py-1.5 pl-3 pr-2 text-xs font-medium text-ink-50' + tailMl() + '" style="background-color:' + st.color + '26;color:' + tint + '">' + options + "</select>" +
+        "</summary>" +
+        '<div class="space-y-4 border-t border-white/[0.08] px-5 py-4 text-sm">' +
+        openingBlock(l) +
+        (l.refusal_reason
+          ? '<div class="rounded-2xl bg-white/[0.04] px-4 py-3" data-refusal-reason><p class="mb-1 text-[11px] font-medium text-ink-500">' + (ns === "declined" ? "Raison du refus · interne" : "Raison d'un refus précédent · interne") + '</p><p class="whitespace-pre-wrap break-words text-ink-200">' + esc(l.refusal_reason) + "</p></div>"
           : "") +
+        (ouv ? ouvertureDetails(l) : legacyDetails(l)) +
         '<div><label class="mb-1.5 block text-xs font-medium text-ink-400">Notes internes</label>' +
         '<textarea data-notes rows="2" class="w-full rounded-xl border-0 bg-white/[0.07] px-3 py-2 text-sm text-ink-50 placeholder:text-ink-500">' + esc(l.notes || "") + "</textarea>" +
-        '<button type="button" data-save-notes class="mt-2 rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-ink-50 transition-colors hover:bg-white/[0.12]">Enregistrer la note</button>' +
+        '<button type="button" data-save-notes class="mt-2 ' + BTN_SECONDARY + '">Enregistrer la note</button>' +
         '<span data-saved hidden class="ml-2 text-xs text-[#30d158]">Enregistré ✓</span></div>' +
         '<div class="flex flex-wrap items-end gap-2 border-t border-white/[0.08] pt-3">' +
         '<label class="block text-xs"><span class="mb-1 block font-medium text-ink-400">Prochaine action</span>' +
         '<input type="date" data-next-action value="' + esc(l.next_action_at || "") + '" class="rounded-full border-0 bg-white/[0.08] px-3 py-1.5 text-xs text-ink-50" /></label>' +
-        '<button type="button" data-save-reminder class="rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-ink-50 transition-colors hover:bg-white/[0.12]">Planifier</button>' +
+        '<button type="button" data-save-reminder class="' + BTN_SECONDARY + '">Planifier</button>' +
         '<span class="flex-1"></span>' +
-        '<button type="button" data-lead-email class="rounded-full bg-white/[0.08] px-3.5 py-1.5 text-xs font-medium text-ink-50 transition-colors hover:bg-white/[0.12]">Email</button>' +
-        (l.provisioned_org_id
-          ? '<span class="rounded-full bg-[#30d158]/[0.14] px-3.5 py-1.5 text-xs font-medium text-[#30d158]">Provisionnée ✓</span>'
-          : '<button type="button" data-lead-provision class="rounded-full bg-ink-50 px-3.5 py-1.5 text-xs font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60">Provisionner</button>') +
+        '<button type="button" data-lead-email class="' + BTN_SECONDARY + '">Email</button>' +
+        refuse + primary +
+        (isLegacyOpened(l) ? '<span class="rounded-full bg-[#30d158]/[0.14] px-3.5 py-1.5 text-xs font-medium text-[#30d158]">Ouverte ✓</span>' : "") +
         "</div>" +
         '<div data-lead-events class="border-t border-white/[0.08] pt-3 text-xs text-ink-500"></div>' +
         "</div></details>";
@@ -1619,17 +1908,37 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       const again = statsEl.querySelector('[data-filter="' + btn.dataset.filter + '"]');
       if (again) again.focus({ preventScroll: true });
     });
+    // Changement de statut (sélecteur, kanban, actions de la fiche). Deux étapes ont leur propre parcours :
+    // Refusée → modal de refus (raison + suppression des statuts) ; Acceptée → ouverture de l'association
+    // (seul chemin vers « Acceptée » tant que l'asso n'existe pas dans l'app).
+    async function changeLeadStatus(lead, value) {
+      const prev = lead.status;
+      if (normStatus(prev) === value) { renderLeads(); return; }
+      if (value === "declined") { renderLeads(); openRefuse(lead); return; }
+      if (value === "converted" && !lead.provisioned_user_id && !(lead.provisioned_org_id && !isOuverture(lead))) { renderLeads(); openOpening(lead); return; }
+      lead.status = value;
+      renderLeads();
+      try {
+        await patchLead(lead.id, { status: value });
+        logLeadEvent(lead.id, "status_change", "Statut → " + statusOf(value).label);
+        toast("Statut : « " + statusOf(value).label + " » ✓");
+      } catch {
+        lead.status = prev; renderLeads(); toast("Échec du changement de statut.", "error");
+      }
+    }
     listEl.addEventListener("click", (e) => {
       if (e.target.closest("[data-status]")) { e.preventDefault(); e.stopPropagation(); }
       const card = e.target.closest("[data-lead]");
       if (!card) return;
       const id = card.dataset.lead;
+      const lead = leads.find((l) => l.id === id);
+      if (!lead) return;
       const saveBtn = e.target.closest("[data-save-notes]");
       if (saveBtn) {
         const notes = card.querySelector("[data-notes]").value;
         saveBtn.disabled = true;
         patchLead(id, { notes }).then(() => {
-          const lead = leads.find((l) => l.id === id); if (lead) lead.notes = notes;
+          lead.notes = notes;
           const ok = card.querySelector("[data-saved]"); ok.hidden = false; setTimeout(() => (ok.hidden = true), 2000);
         }).catch(() => toast("Échec de l'enregistrement de la note.", "error")).finally(() => (saveBtn.disabled = false));
       }
@@ -1638,26 +1947,29 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         const val = card.querySelector("[data-next-action]").value || null;
         remBtn.disabled = true;
         patchLead(id, { next_action_at: val }).then(() => {
-          const lead = leads.find((l) => l.id === id); if (lead) lead.next_action_at = val;
+          lead.next_action_at = val;
           toast(val ? "Rappel planifié pour le " + fmtDate(val) + " ✓" : "Rappel retiré.");
           if (val) logLeadEvent(id, "reminder_set", "Relance planifiée le " + fmtDate(val));
         }).catch(() => toast("Échec de l'enregistrement du rappel.", "error")).finally(() => (remBtn.disabled = false));
       }
-      if (e.target.closest("[data-lead-email]")) {
-        const lead = leads.find((l) => l.id === id); if (lead) openEmailModal(lead);
-      }
-      if (e.target.closest("[data-lead-provision]")) {
-        const lead = leads.find((l) => l.id === id); if (lead) provisionLead(lead);
+      if (e.target.closest("[data-lead-email]")) openEmailModal(lead);
+      if (e.target.closest("[data-lead-verify]")) changeLeadStatus(lead, "contacted");
+      if (e.target.closest("[data-lead-open]")) openOpening(lead);
+      if (e.target.closest("[data-lead-refuse]")) openRefuse(lead);
+      const resend = e.target.closest("[data-lead-resend]");
+      if (resend) confirmResend(lead, resend);
+      const view = e.target.closest("[data-statuts-view]");
+      if (view) viewStatuts(lead, view);
+      const del = e.target.closest("[data-statuts-delete]");
+      if (del) {
+        ckConfirm({ title: "Supprimer les statuts ?", message: "« " + (lead.statuts_filename || "statuts") + " » sera supprimé définitivement du stockage.", okText: "Supprimer", danger: true, icon: "🗑️" })
+          .then(async (ok) => { if (ok && (await deleteStatuts(lead))) { toast("Statuts supprimés ✓"); renderLeads(); } });
       }
     });
     listEl.addEventListener("change", (e) => {
       const sel = e.target.closest("[data-status]"); if (!sel) return;
-      const card = sel.closest("[data-lead]"); const id = card.dataset.lead;
-      const prev = (leads.find((l) => l.id === id) || {}).status;
-      patchLead(id, { status: sel.value }).then(() => {
-        const lead = leads.find((l) => l.id === id); if (lead) lead.status = sel.value; renderLeads();
-        logLeadEvent(id, "status_change", "Statut → " + statusOf(sel.value).label);
-      }).catch(() => { sel.value = prev; toast("Échec du changement de statut.", "error"); });
+      const lead = leads.find((l) => l.id === sel.closest("[data-lead]").dataset.lead);
+      if (lead) changeLeadStatus(lead, sel.value);
     });
 
     // Timeline d'activité : chargée à l'ouverture du card (toggle ne bulle pas → capture)
@@ -1675,9 +1987,9 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         el.dataset.loaded = "1";
         el.innerHTML = evs.length
           ? '<p class="mb-1.5 font-medium text-ink-400">Historique</p>' + evs.map((ev) =>
-              '<p class="py-0.5">' + (EVENT_ICONS[ev.type] || "·") + ' <span class="text-ink-300">' + esc(ev.detail || ev.type) + '</span> <span class="text-ink-500">— ' + fmtDate(ev.created_at) + "</span></p>"
+              '<p class="py-0.5">' + (EVENT_ICONS[ev.type] || "·") + ' <span class="text-ink-300">' + esc(relabelDetail(ev.detail || ev.type)) + '</span> <span class="text-ink-500">— ' + fmtDate(ev.created_at) + "</span></p>"
             ).join("")
-          : "<p>Aucune activité enregistrée pour ce lead.</p>";
+          : "<p>Aucune activité enregistrée pour cette demande.</p>";
       } catch { el.innerHTML = ""; }
     }
     function logLeadEvent(id, type, detail) {
@@ -1701,17 +2013,17 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       emptyEl.hidden = true;
       listEl.innerHTML = '<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">' +
         STATUSES.map((s) => {
-          const items = leads.filter((l) => l.status === s.value);
+          const items = leads.filter((l) => normStatus(l.status) === s.value);
           return '<div class="rounded-[20px] bg-ink-900 p-3">' +
             '<p class="mb-3 mt-1 flex items-center gap-2 px-1 text-[13px] font-semibold text-ink-50">' +
-            '<span class="h-2 w-2 rounded-full" style="background:' + s.color + '"></span>' + esc(s.label) + " · " + items.length + "</p>" +
+            '<span class="h-2 w-2 rounded-full" style="background:' + s.color + '"></span>' + esc(s.plural) + " · " + items.length + "</p>" +
             '<div class="min-h-16 space-y-2" data-kb-drop="' + s.value + '">' +
             items.map((l) =>
               '<div draggable="true" data-kb-card="' + esc(l.id) + '" class="cursor-grab rounded-2xl bg-ink-800 p-3 transition-colors hover:bg-[#3a3a3c] active:cursor-grabbing">' +
               '<p class="truncate text-sm font-semibold text-ink-50">' + esc(l.asso_name) + "</p>" +
-              '<p class="mt-0.5 truncate text-[11px] text-ink-500">' + esc((l.first_name || "") + " " + (l.last_name || "")) + (l.canton ? " · " + esc(l.canton) : "") + "</p>" +
+              '<p class="mt-0.5 truncate text-[11px] text-ink-500">' + esc(((l.first_name || "") + " " + (l.last_name || "")).trim()) + (l.canton ? " · " + esc(l.canton) : "") + "</p>" +
+              (isOuverture(l) || appBadge(l) ? '<p class="mt-1.5 flex flex-wrap gap-1">' + (isOuverture(l) ? '<span class="' + BADGE + ' bg-accent-500/[0.14] text-accent-400">Ouverture</span>' : "") + appBadge(l) + "</p>" : "") +
               (l.next_action_at ? '<p class="mt-1 text-[11px] ' + (l.next_action_at <= todayISO() ? "text-[#ff6961]" : "text-ink-500") + '">🔔 ' + fmtDate(l.next_action_at) + "</p>" : "") +
-              (l.provisioned_org_id ? '<p class="mt-1 text-[11px] text-[#30d158]">App ✓</p>' : "") +
               "</div>"
             ).join("") + "</div></div>";
         }).join("") + "</div>";
@@ -1729,16 +2041,104 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       if (!zone || !dragLeadId) return;
       e.preventDefault();
       const id = dragLeadId; dragLeadId = null;
-      const status = zone.dataset.kbDrop;
       const lead = leads.find((l) => l.id === id);
-      if (!lead || lead.status === status) return;
-      const prev = lead.status;
-      lead.status = status;
+      if (lead) changeLeadStatus(lead, zone.dataset.kbDrop);
+    });
+
+    // =========================================================
+    // ===== STATUTS (bucket privé org-requests, session de Kévin) =====
+    // =========================================================
+    const encPath = (p) => String(p || "").split("/").map(encodeURIComponent).join("/");
+    // Seuls ces types s'affichent dans un onglet ; le reste (HEIC…) est téléchargé. Jamais le type annoncé
+    // par la réponse : une URL blob: hérite de l'origine du cockpit.
+    const VIEWABLE = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+    async function storageFetch(path, init, retried) {
+      const res = await fetch(U + "/storage/v1/object/" + path, { ...(init || {}), headers: { apikey: K, Authorization: "Bearer " + store.at } });
+      if (res.status === 401 && !retried && (await refreshSession())) return storageFetch(path, init, true);
+      return res;
+    }
+    async function viewStatuts(lead, btn) {
+      const slot = btn.closest("[data-statuts-row]") && btn.closest("[data-statuts-row]").querySelector("[data-statuts-fallback]");
+      const label = btn.textContent;
+      btn.disabled = true; btn.textContent = "Ouverture…";
+      try {
+        const res = await storageFetch("authenticated/org-requests/" + encPath(lead.statuts_path));
+        if (!res.ok) {
+          const t = await res.text().catch(() => "");
+          toast(res.status === 404 || /not.?found/i.test(t) ? "Statuts introuvables : le fichier a déjà été supprimé du stockage." : "Statuts inaccessibles (HTTP " + res.status + ").", "error");
+          return;
+        }
+        const raw = await res.blob();
+        const viewable = VIEWABLE.includes(lead.statuts_mime);
+        const url = URL.createObjectURL(new Blob([raw], { type: viewable ? lead.statuts_mime : "application/octet-stream" }));
+        const name = lead.statuts_filename || "statuts";
+        // Même schéma que les PDF de facture : ancre temporaire ; un lien de secours reste affiché
+        // (un bloqueur de fenêtres peut refuser l'onglet quand le téléchargement a été long).
+        const a = document.createElement("a");
+        a.href = url; a.rel = "noopener";
+        if (viewable) a.target = "_blank"; else a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        if (slot) {
+          const link = "text-accent-400 underline decoration-accent-400/40 underline-offset-2";
+          slot.innerHTML = viewable
+            ? 'Rien ne s\'est ouvert ? <a href="' + esc(url) + '" target="_blank" rel="noopener" class="' + link + '">Ouvrir les statuts</a> · <a href="' + esc(url) + '" download="' + esc(name) + '" class="' + link + '">Télécharger</a>'
+            : 'Format non affichable dans le navigateur : téléchargement lancé. <a href="' + esc(url) + '" download="' + esc(name) + '" class="' + link + '">Télécharger à nouveau</a>';
+          slot.hidden = false;
+        }
+        setTimeout(() => { URL.revokeObjectURL(url); if (slot && slot.isConnected) { slot.hidden = true; slot.innerHTML = ""; } }, 5 * 60_000);
+      } catch (err) { toast("Statuts : " + (err.message || "erreur réseau"), "error"); }
+      finally { btn.disabled = false; btn.textContent = label; }
+    }
+    async function deleteStatuts(lead) {
+      const path = lead.statuts_path;
+      if (!path) return true;
+      let res = null;
+      try { res = await storageFetch("org-requests/" + encPath(path), { method: "DELETE" }); } catch {}
+      const body = res && !res.ok ? await res.text().catch(() => "") : "";
+      const gone = !!res && (res.ok || res.status === 404 || /not.?found/i.test(body));
+      if (!gone) {
+        toast("Les statuts n'ont pas pu être supprimés" + (res ? " (HTTP " + res.status + ")" : "") + " : le fichier reste en place. Réessayez depuis la fiche.", "error");
+        return false;
+      }
+      try { await patchLead(lead.id, { statuts_path: null }); }
+      catch { toast("Statuts supprimés du stockage, mais la fiche n'a pas pu être mise à jour.", "error"); }
+      lead.statuts_path = null;
+      logLeadEvent(lead.id, "note", "Statuts supprimés (" + (lead.statuts_filename || "fichier") + ")");
+      return true;
+    }
+
+    // =========================================================
+    // ===== REFUS D'UNE DEMANDE ================================
+    // =========================================================
+    const rfForm = root.querySelector("[data-rf-form]");
+    const rfOk = root.querySelector("[data-rf-ok]");
+    const rfError = root.querySelector("[data-rf-error]");
+    let rfLead = null;
+    function openRefuse(lead) {
+      rfLead = lead;
+      root.querySelector("[data-rf-sub]").textContent = "« " + (lead.asso_name || "") + " » · " + ((lead.first_name || "") + " " + (lead.last_name || "")).trim();
+      root.querySelector("[data-rf-reason]").value = lead.refusal_reason || "";
+      const fileEl = root.querySelector("[data-rf-file]");
+      fileEl.textContent = lead.statuts_path ? "Les statuts joints (« " + (lead.statuts_filename || "fichier") + " ») seront supprimés définitivement du stockage." : "";
+      fileEl.hidden = !lead.statuts_path;
+      rfError.hidden = true; rfOk.disabled = false;
+      openModal("refuse");
+    }
+    rfForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const lead = rfLead; if (!lead) return;
+      const reason = root.querySelector("[data-rf-reason]").value.trim().slice(0, 1000) || null;
+      rfOk.disabled = true; rfError.hidden = true;
+      try { await patchLead(lead.id, { status: "declined", refusal_reason: reason }); }
+      catch (err) { rfError.textContent = "Échec du refus : " + (err.message || "erreur réseau") + ". Rien n'a changé."; rfError.hidden = false; rfOk.disabled = false; return; }
+      lead.status = "declined"; lead.refusal_reason = reason;
+      logLeadEvent(lead.id, "status_change", "Statut → Refusée");
+      const hadFile = !!lead.statuts_path;
+      const deleted = hadFile ? await deleteStatuts(lead) : false;
+      rfLead = null; rfOk.disabled = false;
+      closeModals();
       renderLeads();
-      patchLead(id, { status }).then(() => {
-        logLeadEvent(id, "status_change", "Statut → " + statusOf(status).label);
-        toast("Statut mis à jour ✓");
-      }).catch(() => { lead.status = prev; renderLeads(); toast("Échec du changement de statut.", "error"); });
+      toast("Demande refusée" + (deleted ? " · statuts supprimés ✓" : hadFile ? "" : " ✓"));
     });
 
     // =========================================================
@@ -1767,7 +2167,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         .catch(() => {});
       try {
         const [leadsRes, invRes, subsRes, anaRes, evRes, monRes, sysRes, onbRes, notesRes, crRes] = await Promise.all([
-          api("leads?select=id,asso_name,status,created_at,next_action_at,first_name,last_name,source,provisioned_org_id&order=created_at.desc", { signal }),
+          api("leads?select=id,asso_name,status,created_at,next_action_at,first_name,last_name,source,provisioned_org_id,form_kind&order=created_at.desc", { signal }),
           api("invoices?select=id,number,total,currency,status,due_date,paid_at,doc_type,subscription_id&order=due_date.asc", { signal }),
           api("subscriptions?select=id,amount,currency,billing_interval,active,next_invoice_date,created_at", { signal }).catch(() => null),
           api("rpc/cockpit_analytics", { method: "POST", body: JSON.stringify({ p_period: "7d" }), signal }).catch(() => null),
@@ -1796,11 +2196,11 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     }
     function conversionStats(allLeads, events) {
       const total = allLeads.length;
-      const converted = allLeads.filter((l) => l.status === "converted" || l.provisioned_org_id).length;
+      const converted = allLeads.filter((l) => normStatus(l.status) === "converted").length;
       const rate = total ? Math.round((converted / total) * 100) : 0;
       const convDates = {};
       (events || []).forEach((ev) => {
-        if ((ev.type === "status_change" && /Converti$/.test(ev.detail || "")) || ev.type === "provisioned") {
+        if (isAcceptEvent(ev)) {
           if (!convDates[ev.lead_id] || ev.created_at < convDates[ev.lead_id]) convDates[ev.lead_id] = ev.created_at;
         }
       });
@@ -1817,7 +2217,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       const today = todayISO();
       const weekAgo = addDaysISO(today, -7);
       const due = allLeads
-        .filter((l) => l.next_action_at && l.next_action_at <= today && l.status !== "declined" && l.status !== "converted")
+        .filter((l) => l.next_action_at && l.next_action_at <= today && normStatus(l.status) !== "declined" && normStatus(l.status) !== "converted")
         .sort((a, b) => (a.next_action_at < b.next_action_at ? -1 : 1));
       const newLeads = allLeads.filter((l) => l.created_at >= weekAgo);
       const lateInvs = invs.filter((i) => i.status === "overdue" || (i.status === "sent" && i.due_date && i.due_date < today));
@@ -1906,7 +2306,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         '<div class="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-7">' +
         kpiCard("Encaissé · mois en cours", fmtCHF(paidMonth, "CHF"), monthDelta, paidMonth > 0 ? "#30d158" : "#f5f5f7", "billing") +
         kpiCard("En attente", fmtCHF(dueOpen, "CHF"), lateSum > 0 ? '<span class="ck-delta-down">dont ' + fmtCHF(lateSum, "CHF") + " en retard</span>" : '<span class="text-ink-500">aucun retard</span>', dueOpen > 0 ? "#ff9f0a" : "#aeaeb2", "billing") +
-        kpiCard("Nouveaux leads · 7 j", String(newLeads.length), due.length > 0 ? '<span class="ck-delta-down">' + due.length + " à relancer</span>" : '<span class="text-[#30d158]">tout est à jour</span>', "#f5f5f7", "leads") +
+        kpiCard("Nouvelles demandes · 7 j", String(newLeads.length), due.length > 0 ? '<span class="ck-delta-down">' + due.length + " à relancer</span>" : '<span class="text-[#30d158]">tout est à jour</span>', "#f5f5f7", "leads") +
         "</div>" +
         "</div>" +
 
@@ -1956,6 +2356,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
           '<li><button type="button" data-goto-lead="' + esc(l.id) + '" class="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-[13px] transition-colors hover:bg-white/[0.05]">' +
           avatarBadge(l.asso_name, "h-7 w-7 text-[10px]") +
           '<span class="min-w-0 flex-1 truncate text-ink-200">' + esc(l.asso_name) + "</span>" +
+          (isOuverture(l) ? '<span class="shrink-0 rounded-full bg-accent-500/[0.14] px-2 py-0.5 text-[10px] font-medium text-accent-400">Ouverture</span>' : "") +
           '<span class="ml-3 shrink-0 text-ink-500">' + fmtDate(l.created_at) + "</span></button></li>",
           "Aucune demande cette semaine.") +
         "</div></div>" +
@@ -1974,18 +2375,18 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       const items = [];
       allLeads.slice(0, 30).forEach((l) => items.push({
         when: l.created_at, icon: "📝", color: "#0a84ff",
-        text: '<span class="text-ink-200">Nouvelle demande</span> · ' + esc(l.asso_name),
+        text: '<span class="text-ink-200">' + (isOuverture(l) ? "Demande d'ouverture" : "Nouvelle demande") + "</span> · " + esc(l.asso_name),
         goto: { lead: l.id },
       }));
       (events || []).slice(0, 50).forEach((ev) => {
         const lead = allLeads.find((l) => l.id === ev.lead_id);
         if (!lead) return;
-        const isConvert = ev.type === "provisioned" || (ev.type === "status_change" && /Converti$/.test(ev.detail || ""));
+        const isConvert = isAcceptEvent(ev);
         items.push({
           when: ev.created_at,
           icon: isConvert ? "🚀" : "↻",
           color: isConvert ? "#30d158" : "#98989d",
-          text: '<span class="text-ink-200">' + esc(ev.detail || ev.type) + '</span> · ' + esc(lead.asso_name),
+          text: '<span class="text-ink-200">' + esc(relabelDetail(ev.detail || ev.type)) + '</span> · ' + esc(lead.asso_name),
           goto: { lead: lead.id },
         });
       });
@@ -2002,7 +2403,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       if (!shown.length) {
         return '<div class="mt-6 rounded-[20px] bg-ink-900 p-5">' +
           '<h3 class="mb-3 text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Activité récente</h3>' +
-          '<p class="text-sm text-ink-500">Pas encore d\'activité — les nouvelles inscriptions, conversions et paiements apparaîtront ici.</p></div>';
+          '<p class="text-sm text-ink-500">Pas encore d\'activité — les nouvelles demandes, ouvertures d\'association et paiements apparaîtront ici.</p></div>';
       }
       return '<div class="mt-6 rounded-[20px] bg-ink-900 p-5">' +
         '<h3 class="mb-3 text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Activité récente</h3>' +
@@ -2045,9 +2446,9 @@ const ADMIN_EMAIL = "contact@konclav.ch";
 
       const convCard =
         '<div class="rounded-[20px] bg-ink-900 p-5">' +
-        '<h3 class="mb-2 text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Conversion</h3>' +
-        statLine("Taux de conversion", cv.rate + " % <span class=\"text-ink-500\">(" + cv.converted + "/" + cv.total + ")</span>") +
-        statLine("Temps moyen avant conversion", cv.avgDays !== null ? cv.avgDays + " j" : "—") +
+        '<h3 class="mb-2 text-[15px] font-semibold tracking-[-0.01em] text-ink-50">Demandes acceptées</h3>' +
+        statLine("Taux d'acceptation", cv.rate + " % <span class=\"text-ink-500\">(" + cv.converted + "/" + cv.total + ")</span>") +
+        statLine("Délai moyen avant acceptation", cv.avgDays !== null ? cv.avgDays + " j" : "—") +
         statLine("Top source", cv.topSource ? esc(cv.topSource[0]) + " <span class=\"text-ink-500\">(" + cv.topSource[1] + ")</span>" : "—") +
         "</div>";
 
@@ -2061,7 +2462,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
             ? (last.status === "succeeded" ? '<span class="text-[#30d158]">✓ ' + fmtDate(last.start_time) + "</span>" : '<span class="text-[#ff453a]">✗ ' + esc(last.status) + "</span>")
             : "pas encore exécutée");
         sysCard += statLine("Brouillons d'abonnement à valider", mon.draft_auto_invoices > 0 ? '<span class="text-[#ff9f0a]">' + mon.draft_auto_invoices + "</span>" : "0");
-        sysCard += statLine("Leads dormants (14 j sans action)", mon.stuck_leads > 0 ? '<span class="text-[#ff453a]">' + mon.stuck_leads + "</span>" : "0");
+        sysCard += statLine("Demandes dormantes (14 j sans action)", mon.stuck_leads > 0 ? '<span class="text-[#ff453a]">' + mon.stuck_leads + "</span>" : "0");
       } else {
         sysCard += '<p class="text-xs text-ink-500">Monitoring indisponible.</p>';
       }
@@ -2111,7 +2512,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         '<p class="mb-3 text-xs text-ink-500">' + pending + " en attente · " + onbRows.filter((r) => r.status === "sent").length + " envoyé(s)" +
           (failedOnb ? ' · <span class="text-[#ff453a]">' + failedOnb + " échec(s)</span>" : "") + "</p>";
       if (!onbRows.length) {
-        onbCard += '<p class="text-xs text-ink-500">Rien à envoyer pour l\'instant — les emails se programment au provisionnement.</p>';
+        onbCard += '<p class="text-xs text-ink-500">Rien à envoyer pour l\'instant — les emails se programment à l\'ouverture d\'une association.</p>';
       } else {
         onbCard += onbRows.slice(0, 5).map((r) =>
           '<div class="flex items-center gap-2 border-b border-white/[0.08] py-1.5 text-xs last:border-0">' +
@@ -2332,7 +2733,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
         if (s.active) add(s.next_invoice_date, { color: "#ff8a50", label: "Facture abo · " + fmtCHF(s.amount, s.currency) });
       });
       (calData.leads || []).forEach((l) => {
-        if (l.next_action_at && l.status !== "converted" && l.status !== "declined")
+        if (l.next_action_at && normStatus(l.status) !== "converted" && normStatus(l.status) !== "declined")
           add(l.next_action_at, { color: "#ffd60a", label: "Relancer " + l.asso_name });
       });
       return evs;
@@ -2929,8 +3330,8 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     function renderOrgs(orgs) {
       orgsCache = orgs;
       if (!orgs.length) {
-        ogContent.innerHTML = ckEmpty(ICONS.building, "Aucune association provisionnée",
-          "Ouvre un lead dans « Inscriptions », clique « Provisionner » — l'asso, le compte président et la fiche client se créent en une fois.",
+        ogContent.innerHTML = ckEmpty(ICONS.building, "Aucune association ouverte",
+          "Dans « Inscriptions », passe une demande en vérification puis clique « Ouvrir l'association » : l'asso, le compte du premier admin (invitation par e-mail) et la fiche client se créent en une fois.",
           '<button type="button" data-goto-leads class="rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60">Ouvrir les inscriptions</button>');
         return;
       }
@@ -3192,32 +3593,393 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     });
     root.querySelector("[data-og-refresh]").addEventListener("click", loadOrgs);
 
-    // ----- Provisionnement depuis un lead -----
-    async function provisionLead(lead) {
-      if (!(await ckConfirm({ title: "Provisionner « " + lead.asso_name + " » ?", message: "Va créer l'asso dans l'app + le compte président pour " + lead.email + " (mot de passe temporaire) + la fiche client en facturation. Un email avec les accès sera envoyé.", okText: "🚀 Provisionner", icon: "🚀" }))) return;
-      try {
-        const res = await fn("cockpit-orgs", { method: "POST", json: { lead_id: lead.id } });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
-        lead.provisioned_org_id = data.org.id;
-        lead.status = "converted";
-        renderLeads();
-        showProvisionResult(lead, data);
-      } catch (err) { toast("Provisionnement échoué : " + err.message, "error"); }
+    // =========================================================
+    // ===== OUVERTURE D'UNE ASSOCIATION (demande acceptée) =====
+    // =========================================================
+    // Deux appels fournis par l'app, avec la session de Kévin (jamais la clé service, jamais d'écriture
+    // directe dans organizations/users) : 1) RPC provision_organization, 2) fonction provision-first-admin.
+    // requestRef = id de la demande → l'appel 1 est rejouable sans doublon ; toute la séquence l'est donc aussi.
+    const ooModal = root.querySelector('[data-modal="open-org"]');
+    const ooForm = root.querySelector("[data-oo-form]");
+    const ooDone = root.querySelector("[data-oo-done]");
+    const ooError = root.querySelector("[data-oo-error]");
+    const ooNotice = root.querySelector("[data-oo-notice]");
+    const ooSubmit = root.querySelector("[data-oo-submit]");
+    const ooRetry = root.querySelector("[data-oo-retry]");
+    const ooTitle = document.getElementById("ck-oo-title");
+    const ooF = (k) => ooForm.querySelector('[data-oo-field="' + k + '"]');
+    const ooOrgFieldset = ooForm.querySelector("fieldset");
+    let ooCtx = null; // { lead, payload, org (réponse de l'appel 1), admin, running }
+    const lastAdminByLead = {}; // premier admin réellement envoyé à l'app (pour « Renvoyer l'invitation »)
+    const SESSION_MSG = "Accès refusé : l'app n'a pas reconnu la session admin. Reconnectez-vous (avec le code 2FA), puis relancez.";
+    const DEFAULT_ONB = [{ key: "onboarding_d1", delay_days: 1 }, { key: "onboarding_d7", delay_days: 7 }, { key: "onboarding_d14", delay_days: 14 }];
+
+    const optionList = (list, selected, placeholder) =>
+      '<option value=""' + (selected ? "" : " selected") + " disabled>" + esc(placeholder) + "</option>" +
+      list.map((x) => '<option value="' + x.value + '"' + (x.value === selected ? " selected" : "") + ">" + esc(x.label) + "</option>").join("");
+    function ooHint(k, text) {
+      const el = ooForm.querySelector('[data-oo-hint="' + k + '"]');
+      el.textContent = text || ""; el.hidden = !text;
     }
-    function showProvisionResult(lead, data) {
-      const mb = root.querySelector("[data-pv-body]");
-      mb.innerHTML =
-        '<p class="flex items-center gap-2 text-[#30d158]"><span class="h-2 w-2 rounded-full bg-[#30d158]"></span>« ' + esc(data.org.name) + " » est provisionnée.</p>" +
-        '<table class="mt-4 w-full text-xs"><tbody>' +
-        '<tr><td class="py-1.5 pr-3 text-ink-500">Identifiant</td><td class="py-1.5 font-mono text-ink-50">' + esc(lead.email) + ' <button type="button" class="ck-copy-btn ml-2" data-copy="' + esc(lead.email) + '">⎘ copier</button></td></tr>' +
-        '<tr><td class="py-1.5 pr-3 text-ink-500">Mot de passe temporaire</td><td class="py-1.5 font-mono text-base text-ink-50">' + esc(data.temp_password) + ' <button type="button" class="ck-copy-btn ml-2" data-copy="' + esc(data.temp_password) + '">⎘ copier</button></td></tr>' +
-        "</tbody></table>" +
-        (data.email_sent
-          ? '<p class="mt-3 text-xs text-[#30d158]">Email d\'accès envoyé au président ✓</p>'
-          : '<p class="mt-3 text-xs text-[#ff453a]">⚠ L\'email n\'est pas parti — transmets ces accès manuellement.</p>') +
-        '<p class="mt-2 text-xs text-ink-500">Ce mot de passe ne sera plus jamais affiché. Le président devra le changer à sa première connexion.</p>';
-      openModal("provision");
+    function setStep(n, state) {
+      const el = ooModal.querySelector('[data-oo-step="' + n + '"] [data-oo-step-icon]');
+      el.className = "ck-step" + (state ? " is-" + state : "");
+      el.innerHTML = state === "run" ? '<span class="ck-spin" aria-hidden="true"></span>' : state === "ok" ? "✓" : state === "err" ? "!" : String(n);
+    }
+    function setOoBusy(on) {
+      if (ooCtx) ooCtx.running = on;
+      // Une fois l'association créée, ses champs ne s'appliquent plus : seuls ceux du premier admin restent modifiables
+      const orgLocked = !!(ooCtx && (ooCtx.org || ooCtx.lockOrg));
+      ooOrgFieldset.disabled = on || orgLocked;
+      ooF("slug").disabled = on || orgLocked;
+      ooForm.querySelectorAll("fieldset")[1].disabled = on;
+      ooModal.querySelectorAll("[data-modal-close], [data-oo-submit], [data-oo-retry]").forEach((b) => { b.disabled = on; });
+      ooSubmit.textContent = on ? "Ouverture en cours…" : "Ouvrir l'association";
+    }
+    // Message d'erreur (texte brut) avec, au besoin, une ligne de contexte ; ramené dans la zone visible
+    function showOoError(msg, context) {
+      ooError.innerHTML = msg ? (context ? '<p class="mb-0.5 font-medium">' + esc(context) + "</p>" : "") + "<p>" + esc(msg) + "</p>" : "";
+      ooError.hidden = !msg;
+      if (msg) ooError.scrollIntoView({ block: "center" });
+    }
+    const setOoSub = (lead) => {
+      root.querySelector("[data-oo-sub]").textContent = (isOuverture(lead) ? "Demande d'ouverture" : "Demande (ancien formulaire)") + " reçue le " + fmtDate(lead.created_at) + " · " + statusOf(lead.status).label;
+    };
+
+    function openOpening(lead) {
+      // Asso déjà créée (reprise, ou relance d'une demande ouverte) : l'appel 1 la renvoie telle quelle → ses champs sont figés
+      ooCtx = { lead, payload: null, org: null, admin: null, running: false, lockOrg: isPartial(lead) || isOpened(lead) };
+      ooForm.hidden = false; ooDone.hidden = true; ooDone.innerHTML = "";
+      showOoError(""); ooRetry.hidden = true; ooSubmit.hidden = false;
+      setOoBusy(false);
+      [1, 2, 3].forEach((n) => setStep(n, ""));
+      ooTitle.textContent = isPartial(lead) ? "Reprendre l'ouverture" : "Ouvrir l'association";
+      setOoSub(lead);
+      ooF("name").value = lead.asso_name || "";
+      const tpl = guessType(lead);
+      ooF("template").innerHTML = optionList(ASSO_TYPES, tpl, "Choisir le type…");
+      ooHint("template", ASSO_TYPES.some((t) => t.value === lead.asso_type) ? "" : tpl ? "Déduit du nom : à confirmer." : "Ancien formulaire sans type : choisissez-le.");
+      const role = guessRole(lead.role);
+      ooF("role").innerHTML = optionList(ASSO_ROLES, role, "Choisir la fonction…");
+      ooHint("role", ASSO_ROLES.some((r) => r.value === lead.role) || !lead.role ? "" : "Saisi : « " + lead.role + " »" + (role ? " → à confirmer." : " : choisissez la correspondance."));
+      ooF("firstName").value = lead.first_name || "";
+      ooF("lastName").value = lead.last_name || "";
+      ooF("email").value = lead.email || "";
+      ooF("phone").value = lead.phone || "";
+      ooF("contactEmail").value = "";
+      ooF("slug").value = "";
+      ooF("color").value = "#2563eb";
+      root.querySelector("[data-oo-color-hex]").textContent = "#2563EB";
+      ooF("km").value = "0.70";
+      ooForm.querySelector('[data-oo-tone][value="tu"]').checked = true;
+      ooForm.querySelector("details").open = false;
+      const notice = isPartial(lead)
+        ? "L'association existe déjà dans l'app ; il manque le compte du premier admin. Relancer la retrouve grâce à la référence de la demande (aucun doublon), puis crée le compte."
+        : isOpened(lead)
+          ? "Cette demande a déjà été ouverte" + (lead.provisioned_at ? " le " + fmtDate(lead.provisioned_at) : "") + ". Relancer ne recrée rien : l'invitation sera renvoyée."
+          : normStatus(lead.status) === "declined" ? "Cette demande avait été refusée." + (lead.statuts_path ? "" : " Ses statuts ont été supprimés.") : "";
+      ooNotice.textContent = notice; ooNotice.hidden = !notice;
+      openModal("open-org");
+    }
+    ooF("color").addEventListener("input", () => { root.querySelector("[data-oo-color-hex]").textContent = ooF("color").value.toUpperCase(); });
+    ooForm.addEventListener("change", (e) => {
+      const k = e.target.dataset && e.target.dataset.ooField;
+      if (k === "template" || k === "role") ooHint(k, "");
+    });
+
+    function readOoForm(lead) {
+      const opt = (v) => String(v || "").trim() || undefined;
+      const km = Math.round((parseFloat(String(ooF("km").value).replace(",", ".")) || 0) * 100) / 100;
+      const contactEmail = opt(ooF("contactEmail").value);
+      return {
+        p_name: ooF("name").value.trim(),
+        p_template: ooF("template").value,
+        p_first_admin: {
+          firstName: ooF("firstName").value.trim(),
+          lastName: ooF("lastName").value.trim(),
+          email: ooF("email").value.trim().toLowerCase(),
+          associationRole: ooF("role").value || null,
+          phone: opt(ooF("phone").value),
+        },
+        p_options: {
+          requestRef: lead.id,
+          primaryColor: ooF("color").value.toUpperCase(),
+          contactEmail: contactEmail && contactEmail.toLowerCase(),
+          kmRate: Math.min(5, Math.max(0, km)),
+          formalTone: (ooForm.querySelector("[data-oo-tone]:checked") || {}).value === "vous",
+          slug: opt(ooF("slug").value),
+        },
+      };
+    }
+    // Requête JSON avec la session de Kévin : statut + corps, sans lever d'exception (les erreurs sont des phrases à afficher)
+    async function rawJson(path, body, retried) {
+      let res;
+      try {
+        res = await fetch(U + path, { method: "POST", headers: { apikey: K, Authorization: "Bearer " + store.at, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      } catch { return { ok: false, status: 0, data: null, network: true }; }
+      if (res.status === 401 && !retried && (await refreshSession())) return rawJson(path, body, true);
+      const text = await res.text().catch(() => "");
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch {}
+      return { ok: res.ok, status: res.status, data };
+    }
+    function call1Error(r) {
+      const d = r.data || {};
+      if (r.network) return "Pas de réponse du serveur. Relancez : grâce à la référence de la demande, l'ouverture reprendra sans doublon.";
+      if (d.code === "PGRST202" || r.status === 404) return "Ouverture pas encore disponible : l'app n'a pas encore activé cette fonction.";
+      if (d.code === "42501" || /forbidden/i.test(d.message || "")) return SESSION_MSG;
+      if (r.status === 401) return "Session expirée : reconnectez-vous, puis relancez l'ouverture.";
+      return (typeof d.message === "string" && d.message) || "Erreur inattendue (HTTP " + r.status + "). Rien n'a été créé.";
+    }
+    function call2Error(r) {
+      const d = r.data || {};
+      const phrase = typeof d.error === "string" && d.error ? d.error : "";
+      if (r.network) return "Pas de réponse du serveur pendant la création du compte. L'association existe : réessayez la création du compte.";
+      if (r.status === 404 && !phrase) return "Création du compte pas encore disponible : l'app n'a pas encore déployé cette fonction. L'association est créée ; vous pourrez reprendre l'ouverture plus tard.";
+      if (r.status === 401) return "Session expirée : reconnectez-vous, puis réessayez.";
+      if (r.status === 403) return phrase || SESSION_MSG;
+      return phrase || "Erreur inattendue (HTTP " + r.status + ").";
+    }
+    async function linkOrg(lead, orgId) {
+      if (lead.provisioned_org_id === orgId) return true;
+      try { await patchLead(lead.id, { provisioned_org_id: orgId }); lead.provisioned_org_id = orgId; return true; }
+      catch { return false; }
+    }
+
+    ooForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (ooCtx && !ooCtx.running) runOpening();
+    });
+    ooRetry.addEventListener("click", () => { if (ooCtx && !ooCtx.running && ooCtx.org) runAccount(true); });
+
+    // Appel 1 : l'association (tout ou rien côté app)
+    async function runOpening() {
+      const ctx = ooCtx; const lead = ctx.lead;
+      ctx.payload = readOoForm(lead);
+      showOoError(""); setOoBusy(true);
+      [1, 2, 3].forEach((n) => setStep(n, "")); setStep(1, "run");
+      ooModal.querySelector("[data-oo-steps]").scrollIntoView({ block: "center" });
+      const r = await rawJson("/rest/v1/rpc/provision_organization", ctx.payload);
+      const org = r.ok ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+      if (!org || !org.organizationId) {
+        setStep(1, "err"); setOoBusy(false);
+        showOoError(r.ok ? "Réponse inattendue de l'app : aucune association renvoyée. Rien n'a changé dans le cockpit." : call1Error(r));
+        return;
+      }
+      if (lead.provisioned_org_id && lead.provisioned_org_id !== org.organizationId) {
+        setStep(1, "err"); setOoBusy(false);
+        showOoError("L'app a renvoyé une autre association (" + org.organizationId + ") que celle déjà liée à cette demande (" + lead.provisioned_org_id + "). Rien n'a été modifié dans le cockpit : vérifiez dans l'app avant de relancer.");
+        return;
+      }
+      ctx.org = org;
+      setStep(1, "ok");
+      // L'association existe : rattachée tout de suite à la demande, l'état survit à un échec de l'appel 2
+      await linkOrg(lead, org.organizationId);
+      await runAccount(false);
+    }
+
+    // Appel 2 : le compte du premier admin + l'invitation (rejouable seul)
+    async function runAccount(isRetry) {
+      const ctx = ooCtx; const lead = ctx.lead; const org = ctx.org;
+      const form = readOoForm(lead).p_first_admin;
+      const fa = (!isRetry && org.firstAdmin) || {};
+      const admin = {
+        firstName: fa.firstName || form.firstName,
+        lastName: fa.lastName || form.lastName,
+        email: fa.email || form.email,
+        associationRole: fa.associationRole !== undefined ? fa.associationRole : form.associationRole,
+        phone: fa.phone || form.phone || undefined,
+      };
+      ctx.admin = admin;
+      const action = org.alreadyExisted && lead.provisioned_user_id ? "resend" : "create";
+      showOoError(""); ooRetry.hidden = true; setOoBusy(true); setStep(2, "run");
+      const r = await rawJson("/functions/v1/provision-first-admin", {
+        action, organizationId: org.organizationId,
+        firstName: admin.firstName, lastName: admin.lastName, email: admin.email, associationRole: admin.associationRole, phone: admin.phone,
+      });
+      let result = null;
+      if (r.ok && r.data && r.data.success && (r.data.userId || lead.provisioned_user_id)) {
+        result = { userId: r.data.userId || lead.provisioned_user_id, emailSent: r.data.emailSent !== false, status: r.data.status || (action === "resend" ? "resent" : "invited") };
+      } else if (r.status === 409 && lead.provisioned_user_id) {
+        // Le compte existe déjà pour cette demande : rien à refaire
+        result = { userId: lead.provisioned_user_id, emailSent: lead.invite_email_sent !== false, status: "existing", note: (r.data && r.data.error) || "" };
+      }
+      if (!result) {
+        setStep(2, "err"); setOoBusy(false);
+        await linkOrg(lead, org.organizationId);
+        if (!ctx.pendingLogged) { ctx.pendingLogged = true; logLeadEvent(lead.id, "note", "Association créée dans l'app ; compte du premier admin pas encore créé"); }
+        ooSubmit.hidden = true; ooRetry.hidden = false;
+        showOoError(r.ok ? "Réponse inattendue de l'app : aucun compte renvoyé." : call2Error(r), "L'association est créée, mais pas encore le compte du premier admin.");
+        renderLeads();
+        return;
+      }
+      lastAdminByLead[lead.id] = admin;
+      setStep(2, "ok"); setStep(3, "run");
+      const extras = await finalizeOpening(lead, org, admin, result);
+      setStep(3, extras.ok ? "ok" : "err");
+      setOoBusy(false);
+      ctx.done = { org, admin, result, extras };
+      showOoDone();
+    }
+
+    // Les deux appels ont abouti : demande acceptée, fiche client, onboarding (chaque étape est idempotente)
+    async function finalizeOpening(lead, org, admin, result) {
+      const out = { ok: true, saved: false, customer: null, onboarding: null };
+      const patch = {
+        status: "converted",
+        provisioned_org_id: org.organizationId,
+        provisioned_user_id: result.userId,
+        provisioned_at: lead.provisioned_at || new Date().toISOString(),
+        invite_email_sent: !!result.emailSent,
+      };
+      for (let i = 0; i < 2 && !out.saved; i++) { try { await patchLead(lead.id, patch); out.saved = true; } catch {} }
+      Object.assign(lead, patch);
+      if (!out.saved) out.ok = false;
+      const roleTxt = roleCodeLabel(admin.associationRole);
+      logLeadEvent(lead.id, "provisioned",
+        result.status === "existing" ? "Ouverture confirmée : le compte du premier admin existait déjà"
+          : (result.status === "resent" ? "Ouverture relancée — invitation renvoyée à " : result.emailSent ? "Association ouverte dans l'app — invitation envoyée à " : "Association ouverte dans l'app — compte créé pour ") +
+            admin.email + (roleTxt ? " (" + roleTxt + ")" : "") + (result.emailSent || result.status === "resent" ? "" : ", invitation non partie"));
+      out.customer = await linkCustomer(lead, org, admin);
+      out.onboarding = await scheduleOnboarding(org, admin);
+      if (out.customer.status === "error" || out.onboarding.status === "error") out.ok = false;
+      customers = []; orgsCache = [];
+      renderLeads();
+      return out;
+    }
+    // Fiche client de facturation, comme l'ancien provisionnement : fiche déjà liée → rien ; même e-mail sans asso → liée ; sinon créée
+    async function linkCustomer(lead, org, admin) {
+      try {
+        const byOrg = await (await api("customers?org_id=eq." + encodeURIComponent(org.organizationId) + "&select=id&limit=1")).json();
+        if (byOrg.length) return { status: "exists" };
+        const byEmail = await (await api("customers?contact_email=eq." + encodeURIComponent(admin.email) + "&select=id,org_id,asso_name")).json();
+        const free = byEmail.find((c) => !c.org_id);
+        if (free) {
+          await api("customers?id=eq." + encodeURIComponent(free.id), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ org_id: org.organizationId }) });
+          return { status: "linked", name: free.asso_name };
+        }
+        await api("customers", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({
+          asso_name: org.name || lead.asso_name,
+          contact_name: (admin.firstName + " " + admin.lastName).trim(),
+          contact_email: admin.email,
+          phone: admin.phone || null,
+          org_id: org.organizationId,
+          lead_id: lead.id,
+        }) });
+        return { status: "created" };
+      } catch (e) { return { status: "error", message: e.message || "erreur réseau" }; }
+    }
+    // E-mails d'onboarding (cockpit_settings.onboarding_emails), une seule fois par association
+    async function scheduleOnboarding(org, admin) {
+      try {
+        const existing = await (await api("scheduled_emails?org_id=eq." + encodeURIComponent(org.organizationId) + "&select=id&limit=1")).json();
+        if (existing.length) return { status: "exists" };
+        onbCache = null;
+        const tpls = await loadOnbTemplates();
+        const list = (tpls.length ? tpls : DEFAULT_ONB).filter((t) => t && t.key);
+        if (!list.length) return { status: "none" };
+        const asso = org.name || "";
+        const rows = list.map((t) => {
+          const def = (DEFAULT_ONB.find((x) => x.key === t.key) || { delay_days: 0 }).delay_days;
+          const days = t.delay_days != null && Number.isFinite(+t.delay_days) ? Math.max(0, Math.min(365, +t.delay_days)) : def;
+          const when = new Date();
+          when.setUTCDate(when.getUTCDate() + days); when.setUTCHours(8, 0, 0, 0);
+          return {
+            template_key: t.key,
+            recipient_email: admin.email,
+            recipient_name: (admin.firstName + " " + admin.lastName).trim(),
+            org_name: asso,
+            org_id: org.organizationId,
+            scheduled_for: when.toISOString(),
+            vars: { prenom: admin.firstName, asso },
+          };
+        });
+        await api("scheduled_emails", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(rows) });
+        return { status: "scheduled", days: rows.map((r, i) => list[i].delay_days != null ? +list[i].delay_days : null) };
+      } catch (e) { return { status: "error", message: e.message || "erreur réseau" }; }
+    }
+
+    function showOoDone() {
+      const ctx = ooCtx; const lead = ctx.lead;
+      const { org, admin, result, extras } = ctx.done;
+      const sent = !!result.emailSent;
+      const name = org.name || lead.asso_name || "";
+      ooForm.hidden = true; ooDone.hidden = false;
+      ooTitle.textContent = "Ouverture terminée";
+      setOoSub(lead);
+      ooModal.querySelector(".ck-modal-card").scrollTop = 0;
+      const line = (label, html) => '<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-white/[0.06] py-2 last:border-0"><span class="text-ink-500">' + label + '</span><span class="min-w-0 break-words text-right text-ink-200">' + html + "</span></div>";
+      const bad = (t) => '<span class="text-[#ff6961]">' + t + "</span>";
+      const roleTxt = roleCodeLabel(admin.associationRole);
+      const cust = extras.customer || {};
+      const onb = extras.onboarding || {};
+      const lead1 = result.status === "existing"
+        ? "Le compte du premier admin existait déjà : rien n'a été recréé" + (result.note ? " (« " + esc(result.note) + " »)" : "") + "."
+        : sent
+          ? (result.status === "resent" ? "L'association existait déjà : l'invitation a été renvoyée à " : "L'invitation est partie à ") + '<span class="text-ink-50">' + esc(admin.email) + "</span>. La personne choisit son mot de passe dans l'app avec « Mot de passe oublié ? » : personne d'autre ne le connaît."
+          : "Le compte de " + esc(admin.firstName) + " est créé, mais l'e-mail d'invitation n'est pas parti.";
+      ooDone.innerHTML =
+        '<div class="flex items-start gap-3.5">' +
+        '<span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#30d158]/[0.16] text-lg text-[#30d158]" aria-hidden="true">✓</span>' +
+        '<div class="min-w-0"><p class="text-[17px] font-semibold tracking-[-0.01em] text-ink-50">« ' + esc(name) + " » est ouverte</p>" +
+        '<p class="mt-1 leading-relaxed text-ink-400">' + lead1 + "</p></div></div>" +
+        (!sent && result.status !== "existing"
+          ? '<div class="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-[#ff9f0a]/[0.12] px-4 py-3" data-oo-unsent><p class="min-w-0 grow basis-56 text-[13px] leading-snug text-[#ffb340]">Sans cet e-mail, la personne ne sait pas que son accès est prêt. Renvoyez l\'invitation.</p>' +
+            '<button type="button" data-oo-resend class="' + BTN_PRIMARY + '">Renvoyer l\'invitation</button></div>'
+          : "") +
+        '<div class="mt-4 rounded-2xl bg-white/[0.04] px-4 py-1 text-[13px]">' +
+        line("Association", esc(name) + (org.slug ? ' <span class="font-mono text-xs text-ink-500">' + esc(org.slug) + "</span>" : "")) +
+        line("Type", esc(typeLabel(org.template || (ctx.payload && ctx.payload.p_template)) || "—")) +
+        line("Premier admin", esc((admin.firstName + " " + admin.lastName).trim()) + (roleTxt ? ' <span class="text-ink-500">· ' + esc(roleTxt) + "</span>" : "") +
+          '<br><span class="font-mono text-xs">' + esc(admin.email) + '</span> <button type="button" class="ck-copy-btn ml-1" data-copy="' + esc(admin.email) + '">⎘ copier</button>') +
+        line("Demande", extras.saved ? '<span class="text-[#30d158]">Acceptée</span>' : bad("non mise à jour : relancez l'ouverture, rien ne sera recréé")) +
+        line("Fiche client", cust.status === "created" ? "créée" : cust.status === "linked" ? "liée à la fiche existante" + (cust.name ? " (" + esc(cust.name) + ")" : "") : cust.status === "exists" ? "déjà liée" : bad("à créer depuis l'onglet Assos (" + esc(cust.message || "erreur") + ")")) +
+        line("E-mails d'onboarding", onb.status === "scheduled" ? onb.days.length + " programmés" + (onb.days.every((d) => d != null) ? " (" + onb.days.map((d) => "J+" + d).join(", ") + ")" : "") : onb.status === "exists" ? "déjà programmés" : onb.status === "none" ? "aucun modèle configuré" : bad("non programmés (" + esc(onb.message || "erreur") + ")")) +
+        "</div>" +
+        '<div class="mt-4 rounded-2xl bg-accent-500/[0.12] px-4 py-3 text-[13px] leading-snug text-ink-200">' +
+        '<p class="font-medium text-accent-400">À faire maintenant</p>' +
+        "<p class=\"mt-1\">Envoyez votre message de bienvenue personnel : liens des stores et premiers pas. " +
+        '<a class="text-accent-400 underline decoration-accent-400/40 underline-offset-2" href="' + esc(mailtoHref(admin.email) + "?subject=" + encodeURIComponent("Bienvenue dans Konclav, " + name)) + '">Écrire à ' + esc(admin.firstName) + "</a></p></div>" +
+        '<div class="mt-6 flex justify-end"><button type="button" data-modal-close class="rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90">Terminé</button></div>';
+    }
+    ooDone.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-oo-resend]");
+      if (!btn || !ooCtx || !ooCtx.done) return;
+      btn.disabled = true; btn.textContent = "Envoi…";
+      const sent = await resendInvite(ooCtx.lead);
+      if (sent) { ooCtx.done.result.emailSent = true; ooCtx.done.result.status = "resent"; showOoDone(); }
+      else { btn.disabled = false; btn.textContent = "Renvoyer l'invitation"; }
+    });
+
+    // Renvoyer l'invitation (appel 2, action « resend ») depuis une demande acceptée
+    async function resendInvite(lead) {
+      if (!lead.provisioned_org_id) return false;
+      const admin = lastAdminByLead[lead.id] || {
+        firstName: lead.first_name || "", lastName: lead.last_name || "", email: lead.email || "",
+        associationRole: guessRole(lead.role), phone: lead.phone || undefined,
+      };
+      const r = await rawJson("/functions/v1/provision-first-admin", {
+        action: "resend", organizationId: lead.provisioned_org_id,
+        firstName: admin.firstName, lastName: admin.lastName, email: admin.email, associationRole: admin.associationRole, phone: admin.phone,
+      });
+      if (!(r.ok && r.data && r.data.success)) { toast(call2Error(r), "error"); return false; }
+      const sent = r.data.emailSent !== false;
+      if (sent && lead.invite_email_sent !== true) {
+        try { await patchLead(lead.id, { invite_email_sent: true }); lead.invite_email_sent = true; } catch {}
+      }
+      logLeadEvent(lead.id, "email_sent", sent ? "Invitation à l'app renvoyée à " + admin.email : "Renvoi de l'invitation : e-mail non parti");
+      if (sent) toast("Invitation renvoyée à " + admin.email + " ✓");
+      else toast("L'e-mail d'invitation n'est toujours pas parti. Réessayez plus tard.", "error");
+      renderLeads();
+      return sent;
+    }
+    async function confirmResend(lead, btn) {
+      const email = (lastAdminByLead[lead.id] || {}).email || lead.email;
+      if (!(await ckConfirm({ title: "Renvoyer l'invitation ?", message: "Un nouvel e-mail d'invitation part à " + email + ", l'adresse de connexion du premier admin de « " + lead.asso_name + " ».", okText: "Renvoyer", icon: "✉️" }))) return;
+      const b = listEl.querySelector('[data-lead="' + lead.id + '"] [data-lead-resend]') || btn;
+      b.disabled = true;
+      await resendInvite(lead);
+      b.disabled = false;
     }
 
     // =========================================================
@@ -3294,8 +4056,8 @@ const ADMIN_EMAIL = "contact@konclav.ch";
 
     // ----- Email groupé (broadcast segmenté) -----
     const SEGMENTS = [
-      { value: "leads_active", label: "Leads actifs (nouveau + contacté)", count: () => leads.filter((l) => l.status === "new" || l.status === "contacted").length },
-      { value: "leads_converted", label: "Leads convertis", count: () => leads.filter((l) => l.status === "converted").length },
+      { value: "leads_active", label: "Demandes en cours (reçues + en vérification)", count: () => leads.filter((l) => l.status === "new" || l.status === "contacted").length },
+      { value: "leads_converted", label: "Demandes acceptées", count: () => leads.filter((l) => l.status === "converted").length },
       { value: "customers", label: "Clients (facturation)", count: () => customers.length },
     ];
     root.querySelector("[data-ck-broadcast]").addEventListener("click", async () => {
@@ -3380,7 +4142,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
     function renderCustomers() {
       if (!customers.length) {
         bcContent.innerHTML = ckEmpty(ICONS.users, "Aucun client pour l'instant",
-          "Crée une fiche client manuellement, ou provisionne une asso depuis l'onglet Inscriptions — la fiche client se crée automatiquement.",
+          "Crée une fiche client manuellement, ou ouvre une asso depuis l'onglet Inscriptions — la fiche client se crée automatiquement.",
           '<button type="button" data-empty-new="customer" class="rounded-full bg-ink-50 px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:cursor-not-allowed disabled:opacity-60">+ Nouveau client</button>');
         return;
       }
@@ -4121,15 +4883,15 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       // Raccourcis de navigation toujours présents
       const NAV = [
         { kind: "Aller à", label: "Aperçu", sub: "Tableau de bord business", tab: "overview", hay: "apercu dashboard accueil mrr" },
-        { kind: "Aller à", label: "Inscriptions", sub: "Pipeline des leads", tab: "leads", hay: "inscriptions leads pipeline" },
-        { kind: "Aller à", label: "Assos", sub: "Associations provisionnées", tab: "orgs", hay: "assos orgs associations" },
+        { kind: "Aller à", label: "Inscriptions", sub: "Demandes d'ouverture et anciens leads", tab: "leads", hay: "inscriptions demandes ouverture leads pipeline" },
+        { kind: "Aller à", label: "Assos", sub: "Associations ouvertes", tab: "orgs", hay: "assos orgs associations ouvertes" },
         { kind: "Aller à", label: "Audience", sub: "Stats du site", tab: "audience", hay: "audience analytics stats" },
         { kind: "Aller à", label: "Facturation", sub: "Factures, clients, abonnements", tab: "billing", hay: "facturation factures clients abonnements" },
       ];
       NAV.forEach((n) => pool.push({ ...n, go: () => { closeModals(); switchTab(n.tab); } }));
       leads.forEach((l) => pool.push({
-        kind: "Lead", label: l.asso_name, sub: (l.first_name || "") + " " + (l.last_name || "") + " · " + l.email,
-        hay: (l.asso_name + " " + l.first_name + " " + l.last_name + " " + l.email + " " + (l.canton || "")).toLowerCase(),
+        kind: "Demande", label: l.asso_name, sub: statusOf(l.status).label + " · " + ((l.first_name || "") + " " + (l.last_name || "")).trim() + " · " + l.email,
+        hay: [l.asso_name, l.first_name, l.last_name, l.email, l.canton, l.commune, typeLabel(l.asso_type), statusOf(l.status).label].filter(Boolean).join(" ").toLowerCase(),
         go: () => { closeModals(); focusLeadId = l.id; switchTab("leads"); },
       }));
       customers.forEach((c) => pool.push({
@@ -4167,7 +4929,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
             '<span class="w-16 shrink-0 truncate rounded-md bg-white/[0.08] px-1.5 py-0.5 text-center text-[11px] font-medium text-ink-400">' + it.kind + "</span>" +
             '<span class="min-w-0 flex-1"><span class="block truncate font-medium">' + esc(it.label) + '</span><span class="block truncate text-xs text-ink-500">' + esc(it.sub) + "</span></span>" +
             "</button></li>").join("")
-        : '<li class="px-3 py-6 text-center text-sm text-ink-500">' + (needle ? "Aucun résultat." : "Tapez pour chercher dans les leads, clients et factures.") + "</li>";
+        : '<li class="px-3 py-6 text-center text-sm text-ink-500">' + (needle ? "Aucun résultat." : "Tapez pour chercher dans les demandes, clients et factures.") + "</li>";
     }
     qInput.addEventListener("input", () => renderSearch(qInput.value));
     qInput.addEventListener("keydown", (e) => {
