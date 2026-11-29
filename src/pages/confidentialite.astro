@@ -6,7 +6,7 @@ import LegalLayout from "../layouts/LegalLayout.astro";
   title="Politique de confidentialité — Konclav"
   description="Comment Konclav collecte, utilise et protège vos données personnelles (nLPD / RGPD)."
   heading="Politique de confidentialité"
-  updated="10 juin 2026"
+  updated="29 novembre 2026"
 >
   <p>
     La présente politique décrit la manière dont <strong>Konclav</strong>
@@ -32,8 +32,9 @@ import LegalLayout from "../layouts/LegalLayout.astro";
     </p>
     <p>
       <strong>2. Pour les données que nous collectons en propre</strong>
-      (compte d'administration, facturation, navigation sur le site, e-mails de
-      contact), <strong>nous sommes responsables du traitement.</strong> C'est
+      (compte d'administration, demandes d'ouverture, facturation, navigation
+      sur le site, e-mails de contact), <strong>nous sommes responsables du
+      traitement.</strong> C'est
       ce rôle que décrit principalement la présente politique.
     </p>
   </blockquote>
@@ -100,18 +101,60 @@ import LegalLayout from "../layouts/LegalLayout.astro";
       <strong>Durée :</strong> 30 jours maximum (cf. section 7) ;
     </li>
     <li>
-      <strong>Formulaire d'inscription :</strong> les informations que
-      vous y saisissez (nom de l'association, nom et e-mail du contact, canton,
-      etc.) sont stockées dans notre base de données
-      (<strong>Supabase, Zurich</strong>) afin de traiter votre demande ;
-      une notification e-mail nous est transmise via <strong>Resend</strong>
-      (voir section 6) ;
+      <strong>Formulaire « S'inscrire » (demande d'ouverture) :</strong> voir
+      la section 2.5 ;
     </li>
     <li>
       <strong>Mesure d'audience</strong> et <strong>polices d'écriture</strong> :
       voir la section 8.
     </li>
   </ul>
+
+  <h3>2.5 Demandes d'ouverture d'un espace association</h3>
+  <p>
+    Un espace Konclav ne s'ouvre pas en libre-service : l'association en fait
+    la demande via le formulaire « S'inscrire » du site, nous vérifions la
+    demande, puis nous ouvrons l'espace. <strong>La demande ne crée aucun
+    compte.</strong>
+  </p>
+  <table>
+    <thead>
+      <tr><th>Donnée</th><th>Finalité</th><th>Base légale</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Nom, type et nombre approximatif de membres de l'association ; canton et commune (facultatifs)</td><td>Vérifier le droit d'ouvrir un espace pour l'association et préparer le contrat (offre, tarif, ouverture de l'espace)</td><td>Mesures précontractuelles prises à votre demande</td></tr>
+      <tr><td>Prénom, nom, <strong>fonction dans l'association</strong>, adresse e-mail et téléphone (facultatif) du demandeur</td><td>Vérifier que vous pouvez demander l'ouverture au nom de l'association, vous recontacter ; si la demande est acceptée, créer le compte du premier administrateur de l'association avec ces informations (l'adresse e-mail devient son identifiant de connexion — voir alors la section 2.1)</td><td>Mesures précontractuelles prises à votre demande</td></tr>
+      <tr><td><strong>Statuts de l'association</strong> (document PDF ou image joint à la demande)</td><td>Vérifier l'existence de l'association et votre droit d'ouvrir un espace en son nom — à cette seule fin</td><td>Mesures précontractuelles prises à votre demande</td></tr>
+      <tr><td>Message libre (facultatif), date et heure d'envoi, acceptation des conditions d'utilisation</td><td>Traiter votre demande ; garder la trace de l'acceptation des conditions</td><td>Mesures précontractuelles prises à votre demande</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>
+      <strong>Stockage :</strong> la demande est enregistrée dans notre base
+      de données et les statuts dans un espace de stockage
+      <strong>privé</strong>, tous deux chez <strong>Supabase, à Zurich
+      (Suisse)</strong>. Seul l'éditeur y a accès, via son accès
+      d'administration et des liens de consultation à durée de validité
+      limitée ; aucun accès public n'est possible.
+    </li>
+    <li>
+      <strong>Destinataires :</strong> les prestataires listés à la section 5
+      (Supabase pour le stockage ; Resend pour la notification e-mail qui nous
+      signale chaque nouvelle demande — voir section 6). Les données ne sont
+      ni vendues ni utilisées à des fins de marketing.
+    </li>
+    <li>
+      <strong>Conservation :</strong> les statuts sont <strong>supprimés si la
+      demande est refusée</strong> ; si l'association devient cliente, ils sont
+      conservés tant qu'elle l'est, puis supprimés au plus tard 12 mois après
+      la fin du contrat (détails à la section 7).
+    </li>
+  </ul>
+  <p>
+    Le type d'association et votre fonction peuvent révéler une appartenance
+    (par exemple à un parti politique) : ces informations ne servent qu'au
+    traitement de votre demande.
+  </p>
 
   <h2>3. Données sensibles</h2>
   <p>
@@ -167,7 +210,7 @@ import LegalLayout from "../layouts/LegalLayout.astro";
       <tr><th>Prestataire</th><th>Rôle</th><th>Localisation</th></tr>
     </thead>
     <tbody>
-      <tr><td>Supabase</td><td>Base de données, authentification, stockage de fichiers de l'application ; demandes d'inscription et mesure d'audience anonyme du site</td><td>Suisse (Zurich)</td></tr>
+      <tr><td>Supabase</td><td>Base de données, authentification, stockage de fichiers de l'application ; demandes d'ouverture (y compris les statuts joints) et mesure d'audience anonyme du site</td><td>Suisse (Zurich)</td></tr>
       <tr><td>Expo, Google (FCM), Apple (APNs)</td><td>Acheminement technique des notifications push</td><td>États-Unis (voir section 6)</td></tr>
       <tr><td>Resend</td><td>Envoi d'e-mails transactionnels de l'application</td><td>États-Unis (voir section 6)</td></tr>
       <tr><td>Infomaniak</td><td>Hébergement du site vitrine konclav.ch</td><td>Suisse</td></tr>
@@ -190,7 +233,7 @@ import LegalLayout from "../layouts/LegalLayout.astro";
     États-Unis</strong> : l'<strong>envoi des notifications push</strong> (Expo,
     Google, Apple — données limitées à un identifiant d'appareil et au contenu de
     la notification) et l'<strong>envoi de certains e-mails</strong> (Resend,
-    y compris la notification de réception d'une demande d'inscription). Ces
+    y compris la notification de réception d'une demande d'ouverture). Ces
     transferts sont encadrés par les garanties prévues par la loi — selon le
     prestataire, adhésion au <strong>Data Privacy Framework UE–États-Unis</strong>
     et/ou <strong>clauses contractuelles types</strong>.
@@ -210,7 +253,8 @@ import LegalLayout from "../layouts/LegalLayout.astro";
       <tr><td>Jetons de notification</td><td>Supprimés à la déconnexion</td></tr>
       <tr><td>Jetons d'authentification Supabase</td><td>Durée de vie technique (rotation automatique) ; révocables à la déconnexion</td></tr>
       <tr><td>Journaux serveur web (site konclav.ch)</td><td>30 jours maximum, puis suppression ou agrégation anonyme ; conservés plus longtemps uniquement en cas d'incident de sécurité documenté</td></tr>
-      <tr><td>Demandes d'inscription (formulaire du site)</td><td>12 mois après le dernier échange si la demande n'aboutit pas, puis suppression</td></tr>
+      <tr><td>Demandes d'ouverture (formulaire du site)</td><td>12 mois après le dernier échange si la demande n'aboutit pas, puis suppression</td></tr>
+      <tr><td>Statuts joints à une demande d'ouverture</td><td>Supprimés <strong>dès le refus de la demande</strong> (et, si elle n'aboutit pas, au plus tard 12 mois après le dernier échange) ; si l'association devient cliente, conservés tant qu'elle l'est, puis supprimés <strong>au plus tard 12 mois après la fin du contrat</strong></td></tr>
       <tr><td>Mesure d'audience du site (données anonymes, non personnelles)</td><td>13 mois, puis suppression automatique</td></tr>
       <tr><td>E-mails reçus à contact@konclav.ch</td><td>3 ans après le dernier échange, puis suppression ; conservés plus longtemps si nécessaires à la défense d'une réclamation</td></tr>
     </tbody>

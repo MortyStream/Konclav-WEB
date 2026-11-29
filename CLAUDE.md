@@ -75,7 +75,7 @@ src/
     Logo.astro            # <img> logo-mark.png (TODO: passer en SVG)
     PhoneShot.astro       # cadre iPhone CSS, largeur via --dw (prop `priority` pour LCP)
     PhoneFan.astro        # composition hero : 3 iPhone droits, tailles en cqw
-    JoinModal.astro       # modal wizard 4 étapes → POST JSON Edge Function Supabase website-lead-submit (honeypot + focus-trap)
+    JoinModal.astro       # « Demande d'ouverture » en 3 étapes (asso / vous / statuts + envoi) → POST multipart Edge Function website-org-request (statuts joints, honeypot, focus-trap). Ne crée aucun compte.
     CTAButton.astro       # bouton pilule / lien chevron (primary/secondary/light/link, joinOpen)
   pages/
     index.astro
@@ -113,7 +113,7 @@ Composants supprimés au passage : `screens/`, `bento/`, `PhoneFrame.astro` (jam
 
 Les pages légales sont remplies avec les vraies infos (Kévin Perret, Sion, `contact@konclav.ch`, statut personne physique non assujettie TVA). Restent :
 
-- **Date des pages légales** : confidentialité + conditions au `10 juin 2026` ; mentions-légales + sous-traitance encore au `27 mai 2026`, à rebumper si édition.
+- **Date des pages légales** : confidentialité + conditions au `29 novembre 2026` (demandes d'ouverture) ; mentions-légales + sous-traitance encore au `27 mai 2026`, à rebumper si édition.
 - **OG image** : régénérer si le H1 change (script non versionné, cf. section dédiée).
 
 ## Commandes utiles
@@ -185,7 +185,8 @@ Le formulaire d'inscription n'utilise PLUS Google Forms. Architecture :
 
 - **Projet Supabase** : `Konclav.app` (`ehbdngidjrkhfrprfgqg`, eu-central-2 Zurich) — le MÊME que l'app mobile. L'autre projet (`Konclav`, Irlande) est legacy, ne pas l'utiliser.
 - **Table `public.leads`** : propriété de CE repo. RLS activée, AUCUNE policy (deny-by-default), accès service_role uniquement. Un `comment on table` le documente en base. L'app mobile ne doit ni lire ni écrire dedans — et réciproquement, ce repo ne touche à AUCUNE autre table.
-- **Edge Function `website-lead-submit`** (verify_jwt=false) : valide (honeypot `website`, rate-limit IP 1/60s, caps longueur), insert dans `leads`, mail récap à `contact@konclav.ch` via Resend (`RESEND_API_KEY` déjà en secret, domaine vérifié, pattern copié de `send-bug-email`).
+- **Edge Function `website-org-request`** (verify_jwt=false, depuis le 29/11/2026) : reçoit la demande d'ouverture en multipart (statuts PDF/image ≤ 10 Mo, vérifiés sur la signature), insert dans `leads` (`form_kind='ouverture'`, statut `new`), statuts dans le bucket privé `org-requests`, récap à contact@. Aucun e-mail au demandeur, aucun compte créé : Kévin vérifie puis ouvre l'association depuis le cockpit. Le formulaire du site n'appelle plus `website-lead-submit`.
+- **Edge Function `website-lead-submit`** (ancien formulaire, plus appelée par le site) (verify_jwt=false) : valide (honeypot `website`, rate-limit IP 1/60s, caps longueur), insert dans `leads`, mail récap à `contact@konclav.ch` via Resend (`RESEND_API_KEY` déjà en secret, domaine vérifié, pattern copié de `send-bug-email`).
 - **CSP** : `connect-src` inclut `https://ehbdngidjrkhfrprfgqg.supabase.co` dans `server.js`.
 - **Cockpit admin Phases A + B** : `konclav.ch/admin` (page statique vanilla JS, clé publishable), 3 onglets — Inscriptions / Audience / Facturation. Migration `cockpit_admin_leads_access` (leads) + `cockpit_billing_schema` (customers, invoices, invoice_lines — numérotation auto INV-YYYY-NNN par trigger+sequence, totaux recalculés par trigger, RLS via `public.is_konclav_admin()` = email `contact@konclav.ch`) + `cockpit_analytics_internal` (page_events + RPC `cockpit_analytics(p_period)`). Compte auth créé à la main dans le dashboard.
 - **Analytics maison** (Umami Cloud abandonné — son API de lecture est paywallée ~20 CHF/mois) :

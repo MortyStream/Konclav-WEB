@@ -1,36 +1,57 @@
 ---
 import Logo from "./Logo.astro";
-// Modal "Rejoignez Konclav" — wizard multi-étapes qui POSTe en JSON vers
-// l'Edge Function Supabase website-lead-submit (projet Zurich) :
-// insert dans public.leads + mail récap à contact@konclav.ch via Resend.
+// Modal « Demande d'ouverture » — assistant en 3 étapes qui POSTe en multipart/form-data
+// (statuts joints) vers l'Edge Function Supabase website-org-request (projet Zurich) :
+// insert dans public.leads (form_kind 'ouverture', statut 'new') + statuts dans le bucket
+// privé org-requests + récap à contact@konclav.ch. Aucun compte n'est créé à ce stade :
+// Kévin vérifie la demande, puis ouvre l'association depuis le cockpit.
 const FORM_ACTION =
-  "https://ehbdngidjrkhfrprfgqg.supabase.co/functions/v1/website-lead-submit";
+  "https://ehbdngidjrkhfrprfgqg.supabase.co/functions/v1/website-org-request";
 
-const cantons = ["Valais", "Vaud", "Fribourg", "Genève", "Neuchâtel", "Jura", "Autre"];
-const legalForms = ["Asso suisse", "Asso loi 1901", "Asbl belge", "Club/Collectif", "ONG/Fondation", "Autre"];
-const memberCounts = ["Moins de 10", "10-30", "30-100", "100-300", "Plus de 300"];
-const roles = ["Président", "Vice-président", "Secrétaire", "Trésorier", "Membre du comité", "Autre"];
-const sources = ["Recommandation", "Recherche Google/réseaux", "LinkedIn", "Presse", "Bouche-à-oreille", "Autre"];
-const modules = ["Tâches", "Calendrier", "Documents", "Annuaire", "Cotisations", "Notes de frais", "AG/votations", "Forum", "Liens", "Pas décidé"];
+const assoTypes = [
+  { value: "sport", label: "Club de sport" },
+  { value: "musique", label: "Musique et chant" },
+  { value: "culture", label: "Culture et théâtre" },
+  { value: "societe_locale", label: "Société locale" },
+  { value: "parti", label: "Parti ou section" },
+  { value: "autre", label: "Autre" },
+];
+const roles = [
+  { value: "president", label: "Président·e" },
+  { value: "vice_president", label: "Vice-président·e" },
+  { value: "tresorier", label: "Trésorier·ère" },
+  { value: "secretaire", label: "Secrétaire" },
+  { value: "comite", label: "Membre du comité" },
+  { value: "membre", label: "Autre membre" },
+];
+const cantons = [
+  ["AG", "Argovie"], ["AI", "Appenzell Rhodes-Intérieures"], ["AR", "Appenzell Rhodes-Extérieures"],
+  ["BE", "Berne"], ["BL", "Bâle-Campagne"], ["BS", "Bâle-Ville"], ["FR", "Fribourg"], ["GE", "Genève"],
+  ["GL", "Glaris"], ["GR", "Grisons"], ["JU", "Jura"], ["LU", "Lucerne"], ["NE", "Neuchâtel"],
+  ["NW", "Nidwald"], ["OW", "Obwald"], ["SG", "Saint-Gall"], ["SH", "Schaffhouse"], ["SO", "Soleure"],
+  ["SZ", "Schwytz"], ["TG", "Thurgovie"], ["TI", "Tessin"], ["UR", "Uri"], ["VD", "Vaud"],
+  ["VS", "Valais"], ["ZG", "Zoug"], ["ZH", "Zurich"],
+].sort((a, b) => a[1].localeCompare(b[1], "fr"));
 
 const steps = [
-  { n: 1, title: "Votre association", sub: "Parlez-nous de votre structure." },
-  { n: 2, title: "Votre contact", sub: "Qui est notre interlocuteur principal ?" },
-  { n: 3, title: "Pour mieux vous orienter", sub: "Optionnel, mais ça nous aide à mieux vous répondre." },
-  { n: 4, title: "Dernière étape", sub: "On y est presque." },
+  { title: "L'association", short: "L'association", sub: "Pour quelle association demandez-vous un espace ?" },
+  { title: "Vous", short: "Vous", sub: "La personne qui fait la demande au nom de l'association." },
+  { title: "Statuts et envoi", short: "Statuts et envoi", sub: "Les statuts nous permettent de vérifier votre demande." },
 ];
 
 const inputCls =
   "w-full rounded-xl border border-hairline bg-white px-4 py-3 text-[15px] text-graphite placeholder:text-ash transition-[border-color,box-shadow] focus:border-graphite focus:outline-none focus:ring-4 focus:ring-black/[0.06]";
+const selectCls = `join-select ${inputCls} appearance-none pr-10`;
 const labelCls = "mb-2 block text-[15px] font-medium text-graphite";
-const optionCls =
-  "relative flex cursor-pointer items-center gap-3 rounded-xl border border-hairline bg-white px-4 py-3 text-[15px] text-graphite transition-[border-color,box-shadow] hover:border-ash has-[:checked]:border-graphite has-[:checked]:ring-1 has-[:checked]:ring-graphite has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600";
-const radioIndCls =
-  "relative h-[18px] w-[18px] shrink-0 rounded-full border border-ash transition-colors after:absolute after:inset-0 after:m-auto after:h-1.5 after:w-1.5 after:rounded-full after:bg-white after:opacity-0 peer-checked:border-graphite peer-checked:bg-graphite peer-checked:after:opacity-100";
-const checkIndCls =
-  "relative h-[18px] w-[18px] shrink-0 rounded-md border border-ash transition-colors after:absolute after:left-1/2 after:top-[45%] after:h-[9px] after:w-[5px] after:-translate-x-1/2 after:-translate-y-1/2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-white after:opacity-0 peer-checked:border-graphite peer-checked:bg-graphite peer-checked:after:opacity-100";
+const optCls = "font-normal text-slate";
+const hintCls = "mt-1.5 text-[13px] leading-snug text-slate";
 const errCls = "join-error mt-1.5 text-[13px] text-[#d70015]";
-const req = '<span class="text-brand-600">*</span>';
+const checkIndCls =
+  "relative mt-px h-[18px] w-[18px] shrink-0 rounded-md border border-ash bg-white transition-colors after:absolute after:left-1/2 after:top-[45%] after:h-[9px] after:w-[5px] after:-translate-x-1/2 after:-translate-y-1/2 after:rotate-45 after:border-b-2 after:border-r-2 after:border-white after:opacity-0 peer-checked:border-graphite peer-checked:bg-graphite peer-checked:after:opacity-100";
+const req = '<span class="text-brand-600" aria-hidden="true">*</span>';
+const chevron =
+  '<svg viewBox="0 0 16 16" fill="none" class="pointer-events-none absolute bottom-0 right-3.5 top-0 my-auto h-4 w-4 text-slate" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+const newTab = '<span class="sr-only"> (nouvel onglet)</span>';
 ---
 
 <div
@@ -63,20 +84,25 @@ const req = '<span class="text-brand-600">*</span>';
       <div class="px-6 pt-7 pb-5 sm:px-8">
         <div class="flex items-center gap-2 pr-12">
           <Logo class="h-6 w-6" />
-          <span id="join-title" class="text-[15px] font-semibold tracking-[-0.01em] text-graphite">Rejoignez Konclav</span>
+          <span id="join-title" class="text-[15px] font-semibold tracking-[-0.01em] text-graphite">Demande d'ouverture</span>
         </div>
-        <div class="mt-5 flex items-center justify-between text-[13px] text-slate">
-          <span data-join-steplabel class="font-medium text-graphite">Étape 1 / {steps.length}</span>
-          <span>Réponse sous 48h</span>
+        <div class="mt-5 flex items-center justify-between gap-3 text-[13px] text-slate">
+          <span data-join-steplabel aria-live="polite" class="font-medium text-graphite">Étape 1 sur {steps.length}</span>
+          <span>Réponse sous 48 h ouvrées</span>
         </div>
-        <div class="mt-2 h-1 w-full overflow-hidden rounded-full bg-mist">
-          <div data-join-progress class="h-full rounded-full bg-graphite transition-[width] duration-500 ease-out" style="width: 25%;"></div>
-        </div>
+        <ol class="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
+          {steps.map((s, i) => (
+            <li data-progress-step data-state={i === 0 ? "current" : "todo"} class="join-progress-step">
+              <span class="block h-1 rounded-full bg-mist"><span class="join-progress-fill block h-full rounded-full bg-graphite"></span></span>
+              <span class="join-progress-label mt-2 block truncate text-[12px] text-slate">{s.short}</span>
+            </li>
+          ))}
+        </ol>
         <p class="mt-4 text-[12px] leading-snug text-slate">
-          Vos réponses sont stockées <strong class="font-semibold text-graphite">en Suisse</strong> (notre base de
-          données à Zurich) et servent uniquement à qualifier votre demande —
-          pas de marketing, pas de revente. Détails et droits dans
-          la <a href="/confidentialite" class="underline hover:text-graphite">politique de confidentialité</a>.
+          Vos réponses et vos statuts sont stockés <strong class="font-semibold text-graphite">en Suisse</strong>
+          (notre base de données à Zurich) et servent uniquement à traiter votre
+          demande — pas de marketing, pas de revente. Détails et droits dans
+          la <a href="/confidentialite/" target="_blank" rel="noopener" class="underline hover:text-graphite">politique de confidentialité<Fragment set:html={newTab} /></a>.
         </p>
       </div>
 
@@ -87,230 +113,221 @@ const req = '<span class="text-brand-600">*</span>';
           </label>
         </div>
 
-        <!-- ÉTAPE 1 -->
+        <!-- ÉTAPE 1 — L'association -->
         <div data-step class="join-step space-y-5">
           <header>
             <h3 class="text-[22px] font-semibold tracking-[-0.016em] text-graphite">{steps[0].title}</h3>
             <p class="mt-1 text-[15px] text-slate">{steps[0].sub}</p>
+            <p class="mt-1 text-[13px] text-slate">Les champs marqués d'un <Fragment set:html={req} /><span class="sr-only">astérisque</span> sont obligatoires.</p>
           </header>
 
-          <div data-field data-required>
+          <div data-field data-rule="asso_name">
             <label class={labelCls} for="f-assoName">Nom de l'association <Fragment set:html={req} /></label>
-            <input id="f-assoName" type="text" name="asso_name" autocomplete="organization" required aria-required="true" class={inputCls} placeholder="Ex : FC Lausanne" />
-            <p role="alert" class={errCls}>Ce champ est obligatoire.</p>
+            <input id="f-assoName" data-ctrl type="text" name="asso_name" autocomplete="organization" maxlength="80" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex : FC Lausanne" />
+            <p id="err-assoName" role="alert" class={errCls}></p>
           </div>
 
-          <div data-field data-required>
-            <label class={labelCls} id="canton-label">Canton <Fragment set:html={req} /></label>
-            <div data-custom-select class="relative">
-              <select name="canton" tabindex="-1" aria-hidden="true" class="sr-only">
+          <div data-field data-rule="asso_type">
+            <label class={labelCls} for="f-assoType">Type d'association <Fragment set:html={req} /></label>
+            <div class="relative">
+              <select id="f-assoType" data-ctrl name="asso_type" aria-required="true" class={selectCls}>
                 <option value="" selected disabled>Choisissez…</option>
-                {cantons.map((c) => <option value={c}>{c}</option>)}
+                {assoTypes.map((t) => <option value={t.value}>{t.label}</option>)}
               </select>
-              <button
-                type="button"
-                data-cs-trigger
-                aria-haspopup="listbox"
-                aria-expanded="false"
-                aria-required="true"
-                aria-labelledby="canton-label"
-                class={`${inputCls} flex items-center justify-between pr-10 text-left`}
-              >
-                <span data-cs-value class="text-ash">Choisissez…</span>
-              </button>
-              <svg viewBox="0 0 16 16" fill="none" class="cs-chevron pointer-events-none absolute bottom-0 right-3.5 top-0 my-auto h-4 w-4 text-slate transition-transform duration-200" aria-hidden="true">
-                <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <ul
-                data-cs-list
-                role="listbox"
-                aria-labelledby="canton-label"
-                hidden
-                class="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-hairline bg-white p-1.5 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.25)]"
-              >
-                {cantons.map((c) => (
-                  <li
-                    role="option"
-                    data-cs-option
-                    data-value={c}
-                    tabindex="-1"
-                    aria-selected="false"
-                    class="group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[15px] text-graphite transition-colors hover:bg-mist focus:bg-mist focus:outline-none aria-selected:bg-mist aria-selected:font-medium"
-                  >
-                    <span>{c}</span>
-                    <svg viewBox="0 0 16 16" fill="none" class="h-4 w-4 shrink-0 text-brand-600 opacity-0 transition-opacity group-aria-selected:opacity-100" aria-hidden="true">
-                      <path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </li>
-                ))}
-              </ul>
+              <Fragment set:html={chevron} />
             </div>
-            <p role="alert" class={errCls}>Merci de choisir un canton.</p>
+            <p id="err-assoType" role="alert" class={errCls}></p>
           </div>
 
-          <div data-field>
-            <span class={labelCls}>Forme juridique</span>
-            <div role="group" aria-label="Forme juridique" class="grid grid-cols-2 gap-2">
-              {legalForms.map((opt) => (
-                <label class={optionCls}>
-                  <input type="radio" name="legal_form" value={opt} class="peer sr-only" />
-                  <span class={radioIndCls}></span>
-                  <span>{opt}</span>
-                </label>
-              ))}
-            </div>
+          <div data-field data-rule="member_count">
+            <label class={labelCls} for="f-memberCount">Nombre de membres (environ) <Fragment set:html={req} /></label>
+            <input id="f-memberCount" data-ctrl type="text" name="member_count" inputmode="numeric" autocomplete="off" maxlength="9" enterkeyhint="next" aria-required="true" class={inputCls} placeholder="Ex : 45" />
+            <p id="err-memberCount" role="alert" class={errCls}></p>
           </div>
 
-          <div data-field data-required>
-            <span class={labelCls}>Nombre de membres actifs <Fragment set:html={req} /></span>
-            <div role="group" aria-label="Nombre de membres actifs" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {memberCounts.map((opt) => (
-                <label class={optionCls}>
-                  <input type="radio" name="member_count" value={opt} class="peer sr-only" />
-                  <span class={radioIndCls}></span>
-                  <span>{opt}</span>
-                </label>
-              ))}
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+            <div data-field>
+              <label class={labelCls} for="f-canton">Canton <span class={optCls}>(facultatif)</span></label>
+              <div class="relative">
+                <select id="f-canton" data-ctrl name="canton" autocomplete="address-level1" class={selectCls}>
+                  <option value="" selected>Choisissez…</option>
+                  {cantons.map(([code, name]) => <option value={code}>{name}</option>)}
+                </select>
+                <Fragment set:html={chevron} />
+              </div>
             </div>
-            <p role="alert" class={errCls}>Merci de sélectionner une option.</p>
-          </div>
-
-          <div data-field data-required>
-            <label class={labelCls} for="f-activity">Que fait votre association ? <Fragment set:html={req} /></label>
-            <textarea id="f-activity" name="activity" rows="3" required aria-required="true" class={inputCls} placeholder="Ex : Théâtre, échecs, défense animale…"></textarea>
-            <p role="alert" class={errCls}>Ce champ est obligatoire.</p>
+            <div data-field>
+              <label class={labelCls} for="f-commune">Commune <span class={optCls}>(facultatif)</span></label>
+              <input id="f-commune" data-ctrl type="text" name="commune" autocomplete="address-level2" maxlength="80" enterkeyhint="next" class={inputCls} placeholder="Ex : Sion" />
+            </div>
           </div>
         </div>
 
-        <!-- ÉTAPE 2 -->
+        <!-- ÉTAPE 2 — Vous -->
         <div data-step hidden class="join-step space-y-5">
           <header>
             <h3 class="text-[22px] font-semibold tracking-[-0.016em] text-graphite">{steps[1].title}</h3>
             <p class="mt-1 text-[15px] text-slate">{steps[1].sub}</p>
           </header>
 
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div data-field data-required>
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
+            <div data-field data-rule="first_name">
               <label class={labelCls} for="f-firstName">Prénom <Fragment set:html={req} /></label>
-              <input id="f-firstName" type="text" name="first_name" autocomplete="given-name" required aria-required="true" class={inputCls} />
-              <p role="alert" class={errCls}>Obligatoire.</p>
+              <input id="f-firstName" data-ctrl type="text" name="first_name" autocomplete="given-name" maxlength="80" enterkeyhint="next" aria-required="true" class={inputCls} />
+              <p id="err-firstName" role="alert" class={errCls}></p>
             </div>
-            <div data-field data-required>
+            <div data-field data-rule="last_name">
               <label class={labelCls} for="f-lastName">Nom <Fragment set:html={req} /></label>
-              <input id="f-lastName" type="text" name="last_name" autocomplete="family-name" required aria-required="true" class={inputCls} />
-              <p role="alert" class={errCls}>Obligatoire.</p>
+              <input id="f-lastName" data-ctrl type="text" name="last_name" autocomplete="family-name" maxlength="80" enterkeyhint="next" aria-required="true" class={inputCls} />
+              <p id="err-lastName" role="alert" class={errCls}></p>
             </div>
           </div>
 
-          <div data-field data-required>
-            <label class={labelCls} for="f-email">Email <Fragment set:html={req} /></label>
-            <input id="f-email" type="email" name="email" autocomplete="email" required aria-required="true" class={inputCls} placeholder="vous@votre-asso.ch" />
-            <p role="alert" class={errCls}>Merci d'indiquer un email valide.</p>
+          <div data-field data-rule="role">
+            <label class={labelCls} for="f-role">Fonction dans l'association <Fragment set:html={req} /></label>
+            <div class="relative">
+              <select id="f-role" data-ctrl name="role" aria-required="true" class={selectCls}>
+                <option value="" selected disabled>Choisissez…</option>
+                {roles.map((r) => <option value={r.value}>{r.label}</option>)}
+              </select>
+              <Fragment set:html={chevron} />
+            </div>
+            <p id="err-role" role="alert" class={errCls}></p>
           </div>
 
-          <div data-field data-required>
-            <span class={labelCls}>Rôle dans l'association <Fragment set:html={req} /></span>
-            <div role="group" aria-label="Rôle dans l'association" class="grid grid-cols-2 gap-2">
-              {roles.map((opt) => (
-                <label class={optionCls}>
-                  <input type="radio" name="role" value={opt} class="peer sr-only" />
-                  <span class={radioIndCls}></span>
-                  <span>{opt}</span>
-                </label>
-              ))}
-            </div>
-            <p role="alert" class={errCls}>Merci de sélectionner votre rôle.</p>
+          <div data-field data-rule="email">
+            <label class={labelCls} for="f-email">E-mail <Fragment set:html={req} /></label>
+            <input id="f-email" data-ctrl type="email" name="email" autocomplete="email" maxlength="254" spellcheck="false" enterkeyhint="next" aria-required="true" aria-describedby="hint-email" class={inputCls} placeholder="vous@votre-asso.ch" />
+            <p id="hint-email" class={hintCls}>
+              Si la demande est acceptée, cette adresse deviendra l'identifiant de
+              connexion du premier administrateur de l'association.
+            </p>
+            <p id="err-email" role="alert" class={errCls}></p>
           </div>
 
           <div data-field>
-            <label class={labelCls} for="f-phone">Téléphone <span class="font-normal text-slate">(optionnel)</span></label>
-            <input id="f-phone" type="tel" name="phone" autocomplete="tel" class={inputCls} placeholder="+41 …" />
+            <label class={labelCls} for="f-phone">Téléphone <span class={optCls}>(facultatif)</span></label>
+            <input id="f-phone" data-ctrl type="tel" name="phone" autocomplete="tel" maxlength="40" enterkeyhint="next" class={inputCls} placeholder="+41 …" />
           </div>
         </div>
 
-        <!-- ÉTAPE 3 -->
+        <!-- ÉTAPE 3 — Statuts et envoi -->
         <div data-step hidden class="join-step space-y-5">
           <header>
             <h3 class="text-[22px] font-semibold tracking-[-0.016em] text-graphite">{steps[2].title}</h3>
             <p class="mt-1 text-[15px] text-slate">{steps[2].sub}</p>
           </header>
 
-          <div data-field>
-            <span class={labelCls}>Comment avez-vous connu Konclav ?</span>
-            <div role="group" aria-label="Comment avez-vous connu Konclav ?" class="grid grid-cols-2 gap-2">
-              {sources.map((opt) => (
-                <label class={optionCls}>
-                  <input type="radio" name="source" value={opt} class="peer sr-only" />
-                  <span class={radioIndCls}></span>
-                  <span>{opt}</span>
-                </label>
-              ))}
+          <div data-field data-rule="statuts" data-file-field>
+            <span id="label-statuts" class={labelCls}>Statuts de l'association <Fragment set:html={req} /></span>
+            <input
+              id="f-statuts"
+              data-ctrl
+              type="file"
+              name="statuts"
+              accept=".pdf,image/*"
+              aria-required="true"
+              aria-labelledby="label-statuts"
+              aria-describedby="hint-statuts"
+              class="peer sr-only"
+            />
+            <label
+              for="f-statuts"
+              data-dropzone
+              class="join-dropzone group flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-hairline bg-mist/50 px-5 py-7 text-center transition-[border-color,background-color,box-shadow] hover:border-ash hover:bg-mist peer-focus-visible:border-graphite peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600 peer-focus-visible:ring-offset-2"
+            >
+              <span class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-brand-500 shadow-[0_1px_3px_rgba(0,0,0,0.08)]" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6">
+                  <path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M5 14v3.5A2.5 2.5 0 0 0 7.5 20h9a2.5 2.5 0 0 0 2.5-2.5V14" />
+                </svg>
+              </span>
+              <span class="text-[15px] font-medium text-graphite">
+                <span class="pointer-coarse:hidden">Glissez le fichier ici ou <span class="text-brand-600 underline-offset-2 group-hover:underline">choisissez un fichier</span></span>
+                <span class="hidden text-brand-600 pointer-coarse:inline">Choisir un fichier</span>
+              </span>
+              <span class="text-[13px] text-slate">PDF ou photo (JPG, PNG, WEBP, HEIC) · <span class="whitespace-nowrap">10 Mo au plus</span></span>
+            </label>
+            <div data-file-card hidden class="flex items-center gap-3 rounded-2xl border border-hairline bg-white p-3 sm:p-3.5">
+              <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-mist text-brand-500" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+                  <path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8l-5-5Z" /><path d="M14 3v5h5" />
+                </svg>
+                <span class="absolute -bottom-1 -right-1 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-graphite text-white ring-2 ring-white">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-2.5 w-2.5"><path d="m3.5 8.5 3 3 6-7" /></svg>
+                </span>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span data-file-name class="line-clamp-2 text-[15px] font-medium leading-snug text-graphite [overflow-wrap:anywhere]"></span>
+                <span data-file-meta class="mt-0.5 block whitespace-nowrap text-[13px] text-slate"></span>
+              </span>
+              <button type="button" data-file-replace class="btn btn-secondary btn-sm shrink-0">Remplacer</button>
             </div>
-          </div>
-
-          <div data-field>
-            <span class={labelCls}>Modules envisagés en priorité</span>
-            <div role="group" aria-label="Modules envisagés en priorité" class="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {modules.map((opt) => (
-                <label class={optionCls}>
-                  <input type="checkbox" name="modules" value={opt} class="peer sr-only" />
-                  <span class={checkIndCls}></span>
-                  <span>{opt}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div data-field>
-            <label class={labelCls} for="f-needs">Besoins particuliers ou questions <span class="font-normal text-slate">(optionnel)</span></label>
-            <textarea id="f-needs" name="needs" rows="3" maxlength="1000" class={inputCls} placeholder="Dites-nous tout…"></textarea>
-          </div>
-        </div>
-
-        <!-- ÉTAPE 4 -->
-        <div data-step hidden class="join-step space-y-5">
-          <header>
-            <h3 class="text-[22px] font-semibold tracking-[-0.016em] text-graphite">{steps[3].title}</h3>
-            <p class="mt-1 text-[15px] text-slate">{steps[3].sub}</p>
-          </header>
-
-          <div data-field>
-            <p class="rounded-2xl bg-mist p-4 text-[15px] leading-snug text-graphite">
-              En envoyant ce formulaire, vous nous demandez d'être recontacté
-              par e-mail au sujet de votre inscription. Aucun e-mail marketing ne
-              vous sera adressé sans consentement séparé.
+            <p id="err-statuts" role="alert" class={errCls}></p>
+            <p id="hint-statuts" class="mt-3 flex gap-2 text-[13px] leading-snug text-slate">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mt-px h-3.5 w-3.5 shrink-0 text-ash" aria-hidden="true">
+                <rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" />
+              </svg>
+              <span>
+                Vos statuts servent uniquement à vérifier que vous pouvez ouvrir un
+                espace pour cette association. Ils sont conservés de façon privée en
+                Suisse et supprimés si la demande est refusée.
+              </span>
             </p>
+            <p data-file-status class="sr-only" aria-live="polite"></p>
+          </div>
+
+          <div data-field>
+            <label class={labelCls} for="f-message">Message <span class={optCls}>(facultatif)</span></label>
+            <textarea id="f-message" data-ctrl name="message" rows="3" maxlength="2000" class={inputCls} placeholder="Une précision, une question…"></textarea>
+          </div>
+
+          <div data-field data-rule="consent">
+            <label class="flex cursor-pointer items-start gap-3 rounded-2xl bg-mist p-4 text-[15px] leading-snug text-graphite has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600">
+              <input id="f-consent" data-ctrl type="checkbox" name="consent" value="on" aria-required="true" class="peer sr-only" />
+              <span data-check-box class={checkIndCls}></span>
+              <span>
+                J'accepte les <a href="/conditions/" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2">conditions d'utilisation<Fragment set:html={newTab} /></a>
+                et j'ai pris connaissance de la <a href="/confidentialite/" target="_blank" rel="noopener" class="font-medium text-brand-600 underline underline-offset-2">politique de confidentialité<Fragment set:html={newTab} /></a>.
+                <Fragment set:html={req} />
+              </span>
+            </label>
+            <p id="err-consent" role="alert" class={errCls}></p>
           </div>
 
           <p class="text-[13px] leading-relaxed text-slate">
-            Vos réponses servent uniquement à qualifier votre demande. Aucun email
-            marketing, aucune revente. Elles sont stockées en Suisse (Supabase,
-            Zurich) ; une notification nous parvient par e-mail via Resend.
-            Détails et droits dans notre <a
-              href="/confidentialite" class="text-brand-600 underline underline-offset-2"
-              >politique de confidentialité</a
-            >. Vous pouvez demander la suppression à tout moment.
+            En envoyant cette demande, vous nous demandez de l'étudier et de vous
+            recontacter à son sujet ; aucun compte n'est créé à ce stade. Aucun
+            e-mail marketing sans consentement séparé. Une notification de votre
+            demande nous parvient par e-mail via Resend. Vous pouvez en demander
+            la suppression à tout moment.
           </p>
         </div>
 
         <!-- Navigation -->
         <div class="mt-7 flex items-center justify-between gap-3">
-          <button type="button" data-join-prev hidden class="btn btn-secondary">
+          <button type="button" data-join-prev hidden class="btn btn-secondary max-sm:h-11 max-sm:w-11 max-sm:px-0">
             <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-            Précédent
+            <span class="max-sm:sr-only">Précédent</span>
           </button>
           <div class="flex-1"></div>
           <button type="button" data-join-next class="btn btn-primary">
             Suivant
             <svg viewBox="0 0 16 16" fill="none" class="h-3.5 w-3.5" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>
           </button>
-          <button type="submit" data-join-submit hidden class="btn btn-primary">
+          <button type="submit" data-join-submit hidden class="btn btn-primary aria-disabled:cursor-wait">
+            <svg data-join-spinner hidden viewBox="0 0 24 24" fill="none" class="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3" stroke-width="2.5" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
             <span data-join-submit-label>Envoyer la demande</span>
           </button>
         </div>
-        <p data-join-error role="alert" hidden class="mt-4 text-center text-[15px] text-[#d70015]">
-          L'envoi a échoué. Réessayez, ou écrivez-nous à <a href="mailto:contact@konclav.ch" class="underline">contact@konclav.ch</a>.
-        </p>
+        <div data-join-error role="alert" hidden class="mt-5 rounded-2xl bg-[#fff5f5] px-4 py-3.5 text-[15px] leading-snug text-[#d70015]">
+          <p data-join-error-msg class="font-medium"></p>
+          <p class="mt-1 text-[13px] text-graphite">
+            Si le problème persiste, écrivez-nous à <a href="mailto:contact@konclav.ch" class="underline">contact@konclav.ch</a>.
+          </p>
+        </div>
       </form>
 
       <!-- Succès -->
@@ -318,9 +335,13 @@ const req = '<span class="text-brand-600">*</span>';
         <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-mist text-brand-500">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8" aria-hidden="true"><path d="m5 13 4 4L19 7" /></svg>
         </div>
-        <h3 class="mt-6 text-[24px] font-semibold tracking-[-0.016em] text-graphite">Demande envoyée !</h3>
+        <h3 data-join-success-title tabindex="-1" class="mt-6 text-[24px] font-semibold tracking-[-0.016em] text-graphite focus:outline-none">Demande envoyée</h3>
         <p class="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-slate">
-          Merci. On étudie votre demande et on revient vers vous sous 48h ouvrées.
+          Merci. Nous vérifions les statuts de votre association et revenons vers
+          vous sous 48 heures ouvrées.
+        </p>
+        <p data-join-success-email-line hidden class="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-slate">
+          Notre réponse vous parviendra à <strong data-join-success-email class="break-all font-semibold text-graphite"></strong>.
         </p>
         <button type="button" data-join-close class="btn btn-secondary mt-8">Fermer</button>
       </div>
@@ -335,68 +356,163 @@ const req = '<span class="text-brand-600">*</span>';
 
     const form = modal.querySelector("[data-join-form]");
     const stepEls = Array.from(modal.querySelectorAll("[data-step]"));
+    const progressEls = Array.from(modal.querySelectorAll("[data-progress-step]"));
     const prevBtn = modal.querySelector("[data-join-prev]");
     const nextBtn = modal.querySelector("[data-join-next]");
     const submitBtn = modal.querySelector("[data-join-submit]");
     const submitLabel = modal.querySelector("[data-join-submit-label]");
-    const progress = modal.querySelector("[data-join-progress]");
+    const spinner = modal.querySelector("[data-join-spinner]");
     const stepLabel = modal.querySelector("[data-join-steplabel]");
     const successEl = modal.querySelector("[data-join-success]");
+    const errorEl = modal.querySelector("[data-join-error]");
+    const errorMsg = modal.querySelector("[data-join-error-msg]");
     const backdrop = modal.querySelector("[data-join-backdrop]");
     const panel = modal.querySelector(".join-panel");
+    const hp = form.querySelector("[data-join-hp]");
     const ACTION = modal.dataset.action;
+
+    const fileField = form.querySelector("[data-file-field]");
+    const fileInput = fileField.querySelector("input[type=file]");
+    const dropzone = fileField.querySelector("[data-dropzone]");
+    const fileCard = fileField.querySelector("[data-file-card]");
+    const fileName = fileField.querySelector("[data-file-name]");
+    const fileMeta = fileField.querySelector("[data-file-meta]");
+    const fileStatus = fileField.querySelector("[data-file-status]");
+
+    const MAX_BYTES = 10 * 1000 * 1000; // 10 Mo — au plus juste, quelle que soit la convention du serveur
+    const OK_EXT = ["pdf", "jpg", "jpeg", "png", "webp", "heic", "heif"];
+    const OK_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence"];
+    const KIND_LABEL = { pdf: "PDF", jpeg: "JPG", png: "PNG", webp: "WEBP", heic: "HEIC" };
+    const TYPE_ERR = "Ce type de fichier n'est pas accepté. Envoyez un PDF ou une photo (JPG, PNG, WEBP ou HEIC).";
+    const SUBMIT_LABEL = submitLabel.textContent;
 
     let current = 0;
     let lastFocused = null;
+    let busy = false;
+    let sent = false;
+    let statutsFile = null;
+    let fileCheck = 0;
 
-    function setStep(i) {
-      current = Math.max(0, Math.min(i, stepEls.length - 1));
-      stepEls.forEach((s, idx) => {
-        s.hidden = idx !== current;
-      });
-      const pct = ((current + 1) / stepEls.length) * 100;
-      if (progress) progress.style.width = pct + "%";
-      if (stepLabel) stepLabel.textContent = "Étape " + (current + 1) + " / " + stepEls.length;
-      prevBtn.hidden = current === 0;
-      nextBtn.hidden = current === stepEls.length - 1;
-      submitBtn.hidden = current !== stepEls.length - 1;
-      if (panel) panel.scrollIntoView({ block: "nearest" });
-      const first = stepEls[current].querySelector("input:not([type=radio]):not([type=checkbox]), select, textarea, input");
-      if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+    // ---------- Formatage ----------
+    const nf1 = new Intl.NumberFormat("fr-CH", { maximumFractionDigits: 1 });
+    function fmtSize(b) {
+      if (b < 1000) return b + " octets";
+      if (b < 995000) return Math.round(b / 1000) + " Ko";
+      return nf1.format(b / 1e6) + " Mo";
+    }
+    function extOf(name) {
+      const m = /\.([a-z0-9]+)$/i.exec(name || "");
+      return m ? m[1].toLowerCase() : "";
+    }
+
+    // ---------- Erreurs de champ ----------
+    function setDesc(ctrl, id, on) {
+      const ids = (ctrl.getAttribute("aria-describedby") || "").split(/\s+/).filter((x) => x && x !== id);
+      if (on) ids.push(id);
+      if (ids.length) ctrl.setAttribute("aria-describedby", ids.join(" "));
+      else ctrl.removeAttribute("aria-describedby");
+    }
+    function setFieldError(field, msg) {
+      const ctrl = field.querySelector("[data-ctrl]");
+      const err = field.querySelector(".join-error");
+      if (msg) {
+        err.textContent = msg;
+        field.setAttribute("data-invalid", "");
+        ctrl.setAttribute("aria-invalid", "true");
+        setDesc(ctrl, err.id, true);
+      } else {
+        field.removeAttribute("data-invalid");
+        ctrl.removeAttribute("aria-invalid");
+        if (err) setDesc(ctrl, err.id, false);
+      }
+    }
+
+    const val = (name) => String((form.elements[name] && form.elements[name].value) || "").trim();
+    const normCount = (v) => v.replace(/[\s'’]/g, "");
+    const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
+
+    const RULES = {
+      asso_name: () => {
+        const v = val("asso_name");
+        if (!v) return "Indiquez le nom de l'association.";
+        if (v.length < 2) return "Le nom doit compter au moins 2 caractères.";
+        return "";
+      },
+      asso_type: () => (val("asso_type") ? "" : "Choisissez le type d'association."),
+      member_count: () => {
+        const v = normCount(val("member_count"));
+        if (!v) return "Indiquez le nombre approximatif de membres.";
+        if (!/^[0-9]+$/.test(v) || parseInt(v, 10) < 1) return "Indiquez un nombre entier, par exemple 45.";
+        return "";
+      },
+      first_name: () => (val("first_name") ? "" : "Indiquez votre prénom."),
+      last_name: () => (val("last_name") ? "" : "Indiquez votre nom."),
+      role: () => (val("role") ? "" : "Choisissez votre fonction dans l'association."),
+      email: () => {
+        const v = val("email");
+        if (!v) return "Indiquez votre adresse e-mail.";
+        if (!EMAIL_RE.test(v)) return "Cette adresse e-mail ne semble pas valide. Vérifiez-la, par exemple : nom@exemple.ch.";
+        return "";
+      },
+      statuts: () => (statutsFile ? "" : "Ajoutez les statuts de votre association (PDF ou photo)."),
+      consent: () => (form.elements.consent.checked ? "" : "Pour envoyer la demande, acceptez les conditions d'utilisation."),
+    };
+
+    function checkField(field) {
+      const rule = RULES[field.dataset.rule];
+      if (!rule) return true;
+      const msg = rule();
+      setFieldError(field, msg);
+      return !msg;
     }
 
     function validateStep(i) {
       let firstInvalid = null;
-      stepEls[i].querySelectorAll("[data-field]").forEach((field) => {
-        if (!field.hasAttribute("data-required")) {
-          field.removeAttribute("data-invalid");
-          return;
-        }
-        const text = field.querySelector('input[type="text"], input[type="email"], input[type="tel"], textarea, select');
-        const radios = field.querySelectorAll('input[type="radio"]');
-        const checks = field.querySelectorAll('input[type="checkbox"]');
-        let ok = false;
-        if (text) ok = text.value.trim() !== "" && text.checkValidity();
-        else if (radios.length) ok = Array.from(radios).some((r) => r.checked);
-        else if (checks.length) ok = Array.from(checks).some((c) => c.checked);
-        const ctrl = text || (radios.length ? radios[0] : null) || (checks.length ? checks[0] : null);
-        if (ok) {
-          field.removeAttribute("data-invalid");
-          if (ctrl) ctrl.removeAttribute("aria-invalid");
-        } else {
-          field.setAttribute("data-invalid", "");
-          if (ctrl) ctrl.setAttribute("aria-invalid", "true");
-          if (!firstInvalid) firstInvalid = field;
-        }
+      stepEls[i].querySelectorAll("[data-field][data-rule]").forEach((field) => {
+        if (!checkField(field) && !firstInvalid) firstInvalid = field;
       });
       if (firstInvalid) {
-        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-        const f = firstInvalid.querySelector("[data-cs-trigger]") || firstInvalid.querySelector("input, select, textarea");
-        if (f) setTimeout(() => f.focus({ preventScroll: true }), 220);
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        firstInvalid.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+        const ctrl = firstInvalid.querySelector("[data-ctrl]");
+        setTimeout(() => ctrl.focus({ preventScroll: true }), 220);
       }
       return !firstInvalid;
     }
 
+    // ---------- Étapes ----------
+    function renderProgress(done) {
+      progressEls.forEach((li, idx) => {
+        li.dataset.state = done || idx < current ? "done" : idx === current ? "current" : "todo";
+      });
+    }
+    function setStep(i, opts) {
+      current = Math.max(0, Math.min(i, stepEls.length - 1));
+      stepEls.forEach((s, idx) => {
+        s.hidden = idx !== current;
+      });
+      renderProgress(false);
+      const name = (stepEls[current].querySelector("h3") || {}).textContent || "";
+      const srName = document.createElement("span");
+      srName.className = "sr-only";
+      srName.textContent = " : " + name.trim();
+      stepLabel.textContent = "Étape " + (current + 1) + " sur " + stepEls.length;
+      stepLabel.append(srName);
+      prevBtn.hidden = current === 0;
+      nextBtn.hidden = current === stepEls.length - 1;
+      submitBtn.hidden = current !== stepEls.length - 1;
+      hideSubmitError();
+      if (panel) panel.scrollIntoView({ block: "nearest" });
+      if (!opts || opts.focus !== false) {
+        const first = stepEls[current].querySelector("[data-ctrl]");
+        if (first) setTimeout(() => first.focus({ preventScroll: true }), 60);
+      }
+    }
+    function goNext() {
+      if (validateStep(current)) setStep(current + 1);
+    }
+
+    // ---------- Ouverture / fermeture ----------
     function closeMobileMenu() {
       const menuPanel = document.querySelector("[data-menu-panel]");
       if (menuPanel && !menuPanel.classList.contains("hidden")) {
@@ -407,10 +523,16 @@ const req = '<span class="text-brand-600">*</span>';
         if (mt) mt.setAttribute("aria-expanded", "false");
       }
     }
-
+    function resetAll() {
+      form.reset();
+      clearFile();
+      form.querySelectorAll("[data-field][data-rule]").forEach((f) => setFieldError(f, ""));
+      sent = false;
+    }
     function openModal() {
       lastFocused = document.activeElement;
       closeMobileMenu();
+      if (sent) resetAll();
       form.hidden = false;
       successEl.hidden = true;
       modal.classList.remove("hidden");
@@ -426,6 +548,7 @@ const req = '<span class="text-brand-600">*</span>';
       document.body.style.overflow = "";
       if (lastFocused && lastFocused.focus) lastFocused.focus();
     }
+    const isOpen = () => !modal.classList.contains("hidden");
 
     document.querySelectorAll("[data-join-open]").forEach((el) => {
       el.addEventListener("click", (e) => {
@@ -439,11 +562,11 @@ const req = '<span class="text-brand-600">*</span>';
     modal.querySelectorAll("[data-join-close]").forEach((b) => b.addEventListener("click", closeModal));
     backdrop && backdrop.addEventListener("click", closeModal);
     document.addEventListener("keydown", (e) => {
-      if (modal.classList.contains("hidden")) return;
+      if (!isOpen()) return;
       if (e.key === "Escape") { closeModal(); return; }
       if (e.key === "Tab") {
-        const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-        const f = Array.from(panel.querySelectorAll(sel)).filter((el) => el.offsetParent !== null);
+        const sel = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+        const f = Array.from(panel.querySelectorAll(sel)).filter((el) => el.getAttribute("tabindex") !== "-1" && !el.closest("[hidden]") && (el.offsetParent !== null || el.getClientRects().length));
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -453,120 +576,207 @@ const req = '<span class="text-brand-600">*</span>';
       }
     });
 
-    nextBtn.addEventListener("click", () => {
-      if (validateStep(current)) setStep(current + 1);
-    });
+    nextBtn.addEventListener("click", goNext);
     prevBtn.addEventListener("click", () => setStep(current - 1));
 
-    // Custom dark dropdown(s) — backed by a hidden native <select>
-    modal.querySelectorAll("[data-custom-select]").forEach((cs) => {
-      const select = cs.querySelector("select");
-      const trigger = cs.querySelector("[data-cs-trigger]");
-      const valueEl = cs.querySelector("[data-cs-value]");
-      const list = cs.querySelector("[data-cs-list]");
-      const opts = Array.from(cs.querySelectorAll("[data-cs-option]"));
-      const placeholder = valueEl.textContent;
+    // Une erreur s'efface dès que le champ est corrigé (pas de nouvelle erreur pendant la frappe)
+    function onEdit(e) {
+      const field = e.target.closest("[data-field][data-rule]");
+      if (field && field.hasAttribute("data-invalid") && field !== fileField) checkField(field);
+    }
+    form.addEventListener("input", onEdit);
+    form.addEventListener("change", onEdit);
 
-      const openList = () => {
-        list.hidden = false;
-        trigger.setAttribute("aria-expanded", "true");
-        const sel = opts.find((o) => o.getAttribute("aria-selected") === "true") || opts[0];
-        sel.scrollIntoView({ block: "nearest" });
-      };
-      const closeList = () => {
-        list.hidden = true;
-        trigger.setAttribute("aria-expanded", "false");
-      };
-      const choose = (opt) => {
-        select.value = opt.dataset.value;
-        valueEl.textContent = opt.dataset.value;
-        valueEl.classList.remove("text-ash");
-        opts.forEach((o) => o.setAttribute("aria-selected", String(o === opt)));
-        select.dispatchEvent(new Event("change", { bubbles: true }));
-        closeList();
-        trigger.focus();
-      };
-
-      trigger.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (list.hidden) openList();
-        else closeList();
-      });
-      opts.forEach((opt) => opt.addEventListener("click", () => choose(opt)));
-      document.addEventListener("click", (e) => {
-        if (!cs.contains(e.target)) closeList();
-      });
-      trigger.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openList();
-          (opts.find((o) => o.getAttribute("aria-selected") === "true") || opts[0]).focus();
+    // ---------- Statuts (fichier) ----------
+    async function sniff(file) {
+      try {
+        const b = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+        const at = (i, str) => str.split("").every((c, k) => b[i + k] === c.charCodeAt(0));
+        for (let i = 0; i <= b.length - 4; i++) if (at(i, "%PDF")) return "pdf";
+        if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpeg";
+        if (b[0] === 0x89 && at(1, "PNG")) return "png";
+        if (at(0, "RIFF") && at(8, "WEBP")) return "webp";
+        if (at(4, "ftyp")) {
+          const brand = String.fromCharCode(b[8], b[9], b[10], b[11]);
+          if (/^(heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/.test(brand)) return "heic";
         }
-      });
-      list.addEventListener("keydown", (e) => {
-        const i = opts.indexOf(document.activeElement);
-        if (e.key === "ArrowDown") { e.preventDefault(); (opts[i + 1] || opts[0]).focus(); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); (opts[i - 1] || opts[opts.length - 1]).focus(); }
-        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (i > -1) choose(opts[i]); }
-        else if (e.key === "Escape") { e.stopPropagation(); closeList(); trigger.focus(); }
-      });
+        return "unknown";
+      } catch (err) {
+        return null; // illisible ici : le serveur tranchera
+      }
+    }
+    async function checkFile(file) {
+      if (!file.size) return { error: "Ce fichier est vide. Choisissez un autre fichier." };
+      const ext = extOf(file.name);
+      if (!OK_MIME.includes((file.type || "").toLowerCase()) && !OK_EXT.includes(ext)) return { error: TYPE_ERR };
+      if (file.size > MAX_BYTES) {
+        return { error: "Ce fichier pèse " + fmtSize(file.size) + ", la limite est de 10 Mo. Envoyez un PDF plus léger ou une photo des statuts." };
+      }
+      const kind = await sniff(file);
+      if (kind === "unknown") return { error: "Ce fichier ne semble pas être un PDF ou une image valide. Choisissez un autre fichier." };
+      return { kind: kind || (ext === "jpg" ? "jpeg" : ext === "heif" ? "heic" : ext) };
+    }
+    function clearFile() {
+      statutsFile = null;
+      fileInput.value = "";
+      fileInput.removeAttribute("tabindex");
+      fileCard.hidden = true;
+      dropzone.hidden = false;
+      fileName.textContent = "";
+      fileMeta.textContent = "";
+    }
+    async function takeFile(file) {
+      if (!file) return;
+      const token = ++fileCheck;
+      const res = await checkFile(file);
+      if (token !== fileCheck) return; // un autre fichier a été choisi entre-temps
+      const hadFocus = document.activeElement === fileInput;
+      if (res.error) {
+        clearFile();
+        fileStatus.textContent = "";
+        setFieldError(fileField, res.error);
+        if (hadFocus) fileInput.focus();
+        return;
+      }
+      statutsFile = file;
+      fileInput.value = "";
+      fileInput.setAttribute("tabindex", "-1");
+      fileName.textContent = file.name || "statuts";
+      fileMeta.textContent = (KIND_LABEL[res.kind] || "Fichier") + " · " + fmtSize(file.size);
+      fileStatus.textContent = "Fichier ajouté : " + (file.name || "statuts") + ", " + fmtSize(file.size) + ".";
+      dropzone.hidden = true;
+      fileCard.hidden = false;
+      setFieldError(fileField, "");
+      if (hadFocus) fileField.querySelector("[data-file-replace]").focus();
+    }
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) takeFile(f);
     });
+    fileField.querySelector("[data-file-replace]").addEventListener("click", () => fileInput.click());
 
-    // Clear a field's error as soon as it's edited
-    form.addEventListener("input", (e) => {
-      const field = e.target.closest("[data-field]");
-      if (field) field.removeAttribute("data-invalid");
-    });
-    form.addEventListener("change", (e) => {
-      const field = e.target.closest("[data-field]");
-      if (field) field.removeAttribute("data-invalid");
-    });
-
-    const errorEl = modal.querySelector("[data-join-error]");
-    const hp = form.querySelector("[data-join-hp]");
-
-    form.addEventListener("submit", (e) => {
+    // Glisser-déposer : sur toute la modale à l'étape des statuts ; ailleurs, un fichier
+    // lâché par erreur ne doit jamais faire quitter la page (le formulaire serait perdu).
+    const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files");
+    const onFileStep = () => isOpen() && !form.hidden && stepEls[current].contains(fileField);
+    let dragDepth = 0;
+    document.addEventListener("dragenter", (e) => {
+      if (!isOpen() || !hasFiles(e)) return;
       e.preventDefault();
+      if (onFileStep() && panel.contains(e.target)) { dragDepth++; dropzone.setAttribute("data-drag", ""); }
+    });
+    document.addEventListener("dragleave", (e) => {
+      if (!isOpen() || !hasFiles(e)) return;
+      if (panel.contains(e.target) && --dragDepth <= 0) { dragDepth = 0; dropzone.removeAttribute("data-drag"); }
+    });
+    document.addEventListener("dragover", (e) => {
+      if (!isOpen() || !hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = onFileStep() && panel.contains(e.target) ? "copy" : "none";
+    });
+    document.addEventListener("drop", (e) => {
+      if (!isOpen() || !hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      dropzone.removeAttribute("data-drag");
+      if (onFileStep() && panel.contains(e.target)) takeFile(e.dataTransfer.files[0]);
+    });
+
+    // ---------- Envoi ----------
+    function setBusy(on) {
+      busy = on;
+      form.setAttribute("aria-busy", on ? "true" : "false");
+      submitBtn.setAttribute("aria-disabled", on ? "true" : "false");
+      spinner.toggleAttribute("hidden", !on); // SVG : pas de propriété .hidden
+      submitLabel.textContent = on ? "Envoi en cours…" : SUBMIT_LABEL;
+      prevBtn.disabled = on;
+    }
+    function hideSubmitError() {
+      errorEl.hidden = true;
+      errorMsg.textContent = "";
+    }
+    function showSubmitError(msg) {
+      errorMsg.textContent = msg;
+      errorEl.hidden = false;
+      errorEl.scrollIntoView({ block: "nearest" });
+    }
+    function showSuccess() {
+      const email = val("email");
+      sent = true;
+      form.hidden = true;
+      successEl.hidden = false;
+      renderProgress(true);
+      stepLabel.textContent = "Demande envoyée";
+      const line = successEl.querySelector("[data-join-success-email-line]");
+      successEl.querySelector("[data-join-success-email]").textContent = email;
+      line.hidden = !email;
+      successEl.querySelector("[data-join-success-title]").focus({ preventScroll: true });
+      if (window.konclavTrack) window.konclavTrack("join-submit");
+    }
+
+    function buildPayload() {
+      const fd = new FormData(form);
+      Array.from(fd.keys()).forEach((k) => {
+        const v = fd.get(k);
+        if (typeof v === "string") fd.set(k, v.trim());
+      });
+      const count = normCount(val("member_count"));
+      fd.set("member_count", String(parseInt(count, 10)));
+      fd.set("website", hp ? hp.value : "");
+      fd.set("statuts", statutsFile, statutsFile.name || "statuts");
+      return fd;
+    }
+
+    async function submit() {
+      if (busy) return;
       if (!validateStep(current)) return;
 
       // Honeypot rempli = bot : on simule le succès sans rien envoyer.
       if (hp && hp.value) { showSuccess(); return; }
 
-      submitBtn.disabled = true;
-      if (errorEl) errorEl.hidden = true;
-      if (submitLabel) submitLabel.textContent = "Envoi…";
+      hideSubmitError();
+      setBusy(true);
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 120000) : null;
+      let res;
+      try {
+        res = await fetch(ACTION, { method: "POST", body: buildPayload(), signal: ctrl ? ctrl.signal : undefined });
+      } catch (err) {
+        clearTimeout(timer);
+        setBusy(false);
+        if (err && err.name === "AbortError") {
+          showSubmitError("L'envoi prend trop de temps. Vérifiez votre connexion, puis réessayez : vos réponses sont conservées.");
+        } else if (navigator.onLine === false) {
+          showSubmitError("Vous semblez hors ligne. Vérifiez votre connexion internet, puis réessayez : vos réponses sont conservées.");
+        } else {
+          showSubmitError("Impossible de joindre notre serveur. Réessayez dans un instant : vos réponses sont conservées.");
+        }
+        return;
+      }
+      clearTimeout(timer);
+      let json = null;
+      try { json = await res.json(); } catch (err) { json = null; }
+      setBusy(false);
 
-      const fd = new FormData(form);
-      const payload = {};
-      fd.forEach((value, key) => {
-        if (key === "modules") return;
-        payload[key] = value;
-      });
-      const mods = fd.getAll("modules");
-      if (mods.length) payload.modules = mods;
+      if (res.ok && !(json && json.success === false)) { showSuccess(); return; }
 
-      fetch(ACTION, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          showSuccess();
-        })
-        .catch(() => {
-          submitBtn.disabled = false;
-          if (submitLabel) submitLabel.textContent = "Envoyer la demande";
-          if (errorEl) errorEl.hidden = false;
-        });
-    });
-
-    function showSuccess() {
-      form.hidden = true;
-      successEl.hidden = false;
-      if (progress) progress.style.width = "100%";
-      if (stepLabel) stepLabel.textContent = "Terminé";
-      if (window.konclavTrack) window.konclavTrack("join-submit");
+      const serverMsg = json && typeof json.error === "string" ? json.error.trim().slice(0, 300) : "";
+      if (res.status === 413) {
+        showSubmitError("Le fichier des statuts est trop volumineux (10 Mo au plus). Choisissez un fichier plus léger, puis réessayez.");
+      } else if (serverMsg) {
+        showSubmitError(serverMsg);
+      } else if (res.status === 429) {
+        showSubmitError("Une demande vient déjà d'être envoyée depuis votre connexion. Patientez une minute, puis réessayez.");
+      } else {
+        showSubmitError("L'envoi a échoué. Réessayez dans un instant : vos réponses sont conservées.");
+      }
     }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      // Entrée dans un champ des étapes 1-2 = « Suivant », jamais un envoi partiel
+      if (current < stepEls.length - 1) { goNext(); return; }
+      submit();
+    });
   })();
 </script>

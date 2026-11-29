@@ -535,7 +535,7 @@ html[data-theme="light"] .nav-scrolled {
 }
 [data-field][data-invalid] .join-error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.375rem;
 }
 .join-error::before {
@@ -543,20 +543,44 @@ html[data-theme="light"] .nav-scrolled {
   display: inline-block;
   width: 0.875rem;
   height: 0.875rem;
+  margin-top: 0.2em;
   flex-shrink: 0;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23d70015' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'><circle cx='8' cy='8' r='6.5'/><path d='M8 5v3M8 11h.01'/></svg>");
   background-size: contain;
   background-repeat: no-repeat;
 }
-[data-field][data-invalid] input:not([type="radio"]):not([type="checkbox"]),
+[data-field][data-invalid] input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
 [data-field][data-invalid] textarea,
 [data-field][data-invalid] select,
-[data-field][data-invalid] [data-cs-trigger] {
+[data-field][data-invalid] .join-dropzone {
   border-color: rgba(215, 0, 21, 0.55);
   background-color: #fff5f5;
 }
-[data-cs-trigger][aria-expanded="true"] ~ .cs-chevron {
-  transform: rotate(180deg);
+[data-field][data-invalid] [data-check-box] {
+  border-color: #d70015;
+}
+/* Sélecteur natif : « Choisissez… » en gris tant que rien n'est choisi */
+.join-select:has(option[value=""]:checked) {
+  color: var(--color-slate);
+}
+.join-select option {
+  color: var(--color-graphite);
+}
+.join-dropzone[data-drag] {
+  border-color: var(--color-graphite);
+  background-color: var(--color-cloud);
+}
+/* Progression en 3 segments */
+.join-progress-fill {
+  width: 0;
+  transition: width 500ms var(--ease-fluid);
+}
+.join-progress-step:is([data-state="current"], [data-state="done"]) .join-progress-fill {
+  width: 100%;
+}
+.join-progress-step[data-state="current"] .join-progress-label {
+  color: var(--color-graphite);
+  font-weight: 500;
 }
 .join-step {
   animation: join-step-in 420ms var(--ease-fluid) both;
@@ -584,6 +608,9 @@ html[data-theme="light"] .nav-scrolled {
   .join-modal:not(.hidden) .join-panel,
   .join-modal:not(.hidden) [data-join-backdrop] {
     animation: none;
+  }
+  .join-progress-fill {
+    transition: none;
   }
 }
 
