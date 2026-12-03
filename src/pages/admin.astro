@@ -3963,13 +3963,33 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       else { btn.disabled = false; btn.textContent = "Renvoyer l'invitation"; }
     });
 
-    // Renvoyer l'invitation (appel 2, action « resend ») depuis une demande acceptée
-    async function resendInvite(lead) {
-      if (!lead.provisioned_org_id) return false;
-      const admin = lastAdminByLead[lead.id] || {
+    // Premier admin réellement créé (l'e-mail a pu être corrigé dans le récapitulatif) : l'app le garde.
+    // Rejouer l'appel 1 avec la seule référence de la demande le renvoie sans rien créer (le rejeu est
+    // traité avant toute validation), même après un rechargement de la page.
+    async function adminForLead(lead) {
+      if (lastAdminByLead[lead.id]) return lastAdminByLead[lead.id];
+      const fallback = {
         firstName: lead.first_name || "", lastName: lead.last_name || "", email: lead.email || "",
         associationRole: guessRole(lead.role), phone: lead.phone || undefined,
       };
+      if (!lead.provisioned_org_id) return fallback;
+      const r = await rawJson("/rest/v1/rpc/provision_organization", { p_name: "", p_template: "", p_first_admin: {}, p_options: { requestRef: lead.id } });
+      const org = r.ok ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+      const fa = org && org.alreadyExisted && org.organizationId === lead.provisioned_org_id ? org.firstAdmin : null;
+      if (!fa || !fa.email) return fallback;
+      const admin = {
+        firstName: fa.firstName || fallback.firstName, lastName: fa.lastName || fallback.lastName, email: fa.email,
+        associationRole: fa.associationRole !== undefined ? fa.associationRole : fallback.associationRole,
+        phone: fa.phone || undefined,
+      };
+      lastAdminByLead[lead.id] = admin;
+      return admin;
+    }
+
+    // Renvoyer l'invitation (appel 2, action « resend ») depuis une demande acceptée
+    async function resendInvite(lead) {
+      if (!lead.provisioned_org_id) return false;
+      const admin = await adminForLead(lead);
       const r = await rawJson("/functions/v1/provision-first-admin", {
         action: "resend", organizationId: lead.provisioned_org_id,
         firstName: admin.firstName, lastName: admin.lastName, email: admin.email, associationRole: admin.associationRole, phone: admin.phone,
@@ -3986,7 +4006,7 @@ const ADMIN_EMAIL = "contact@konclav.ch";
       return sent;
     }
     async function confirmResend(lead, btn) {
-      const email = (lastAdminByLead[lead.id] || {}).email || lead.email;
+      const email = (await adminForLead(lead)).email || lead.email;
       if (!(await ckConfirm({ title: "Renvoyer l'invitation ?", message: "Un nouvel e-mail d'invitation part à " + email + ", l'adresse de connexion du premier admin de « " + lead.asso_name + " ».", okText: "Renvoyer", icon: "✉️" }))) return;
       const b = listEl.querySelector('[data-lead="' + lead.id + '"] [data-lead-resend]') || btn;
       b.disabled = true;
