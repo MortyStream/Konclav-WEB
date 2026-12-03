@@ -1,8 +1,10 @@
 # Tests à faire (Kévin)
 
-Liste mise à jour le 3 décembre 2026. À faire **après le déploiement**, en **navigation privée**. Cocher au fur et à mesure ; si un point coince, noter ce qui s'affiche (capture d'écran) et le transmettre à Claude.
+Mis à jour le 3 décembre 2026. Claude a vérifié tout ce qui pouvait l'être sans toi (voir en bas). Il ne te reste que ce qui demande ton accès au serveur, ta boîte mail ou ton téléphone.
 
-## 0. Déployer
+## À faire par toi
+
+### 1. Déployer (2 minutes, indispensable)
 
 ```bash
 cd ~/sites/konclav.ch
@@ -12,66 +14,49 @@ git --no-pager log --oneline -1
 npm install && npm run build
 ```
 
-- [ ] La dernière ligne affiche `swap-dist : nouveau build en ligne`. Pas de redémarrage nécessaire.
+- [ ] La dernière ligne affiche `swap-dist : nouveau build en ligne`. Pas de redémarrage.
+- [ ] Ouvrir konclav.ch en navigation privée : la page s'affiche normalement (coup d'œil de 10 secondes).
 
-## 1. Site public (ordinateur, puis téléphone)
+### 2. Une vraie ouverture d'association (5 minutes, quand tu as le temps)
 
-- [ ] Accueil : les textes se lisent bien, aucun tiret long « — », l'onglet du navigateur affiche « Konclav | … ».
-- [ ] /tarifs :
-  - le simulateur réagit aux curseurs et indique « Valeur de départ : 40 % » ;
-  - la FAQ dit « 14 jours gratuits, comptés à partir de l'ouverture de votre espace » et propose de réduire le forfait pour moins de 10 membres ;
-  - l'offre Sur mesure indique « Facturation annuelle possible ».
-- [ ] Section Sécurité de l'accueil : 4 blocs, dont « Journal d'audit » (plus de promesse de sauvegardes).
-- [ ] Une adresse inexistante (ex. konclav.ch/nimporte) affiche la page 404 du site.
-- [ ] Pages légales : conditions et sous-traitance datées du 3 décembre 2026, confidentialité du 29 novembre 2026.
-- [ ] Envoyer le lien konclav.ch à soi-même sur WhatsApp : l'aperçu montre la nouvelle image (sinon, réessayer plus tard, l'application garde l'ancienne en cache).
+C'est le seul test qui demande ta boîte mail et ton téléphone.
 
-## 2. Formulaire « S'inscrire » (demande d'ouverture)
+- [ ] Sur konclav.ch, « S'inscrire » : demande TEST avec un petit PDF.
+- [ ] Cockpit → Inscriptions → la demande → « Passer en vérification » → « Ouvrir l'association », avec **une de tes adresses e-mail secondaires** comme premier admin.
+- [ ] L'invitation de l'app arrive sur cette adresse. Dans l'app, « Mot de passe oublié ? », puis le code reçu : la connexion fonctionne.
+- [ ] Ensuite, demander à la session de l'app de supprimer l'association TEST, et à Claude de supprimer la demande TEST.
 
-- [ ] Demande complète avec un petit PDF (nom d'asso « TEST… ») :
-  - l'écran « Merci » s'affiche ;
-  - l'e-mail « Demande d'ouverture — TEST… » arrive sur contact@.
-- [ ] Erreurs bien expliquées :
-  - fichier de plus de 10 Mo ;
-  - fichier Word (.docx) ;
-  - envoi sans statuts ;
-  - envoi sans cocher la case des conditions.
-- [ ] Sur iPhone : choisir une photo des statuts depuis la galerie (format HEIC). Elle est acceptée.
+## Décisions à prendre (pas des tests)
 
-## 3. Cockpit : demandes et ouverture d'une association
-
-- [ ] Inscriptions : la demande TEST apparaît en « Reçue ». « Voir les statuts » ouvre le fichier.
-- [ ] « Passer en vérification » : elle passe en « En vérification ».
-- [ ] Sur une **deuxième** demande TEST, « Refuser » :
-  - la raison interne est enregistrée ;
-  - les statuts sont supprimés (le bouton « Voir les statuts » disparaît).
-- [ ] **Vraie ouverture** sur la première demande TEST, avec **une de tes adresses e-mail secondaires** comme premier admin. Dans le récapitulatif, vérifier le nom, le type, la fonction, la couleur, l'indemnité km et le tutoiement.
-  - [ ] Le cockpit affiche que l'association est ouverte.
-  - [ ] L'e-mail d'invitation de l'app arrive sur l'adresse secondaire.
-  - [ ] Dans l'app, « Mot de passe oublié ? » avec cette adresse : le code arrive, le mot de passe se choisit, la connexion fonctionne.
-  - [ ] Dans l'app, l'association a son type (vocabulaire), sa couleur et ses 4 dossiers (Statuts, Procès-verbaux, Comptes, Règlements).
-  - [ ] Dans le cockpit, la demande est « Acceptée ». Une fiche client existe dans Facturation, et les e-mails d'accueil sont programmés (Aperçu, carte Onboarding).
-- [ ] Recharger la page, puis « Renvoyer l'invitation » : l'e-mail repart à la même adresse secondaire.
-- [ ] Assos → détail de l'association TEST : « Accès à l'espace client » liste le premier admin.
-- [ ] Nettoyage :
-  - demander à la session de l'app de supprimer l'association TEST et son compte ;
-  - demander à Claude de supprimer les demandes TEST et leurs fichiers.
-
-## 4. Espace client (/espace)
-
-- [ ] Connexion avec le compte admin de l'association TEST (avant de la supprimer) : l'espace s'ouvre, même sans facture.
-- [ ] Connexion avec un simple membre d'une association : « Accès non autorisé », avec le nouveau texte (comité et administrateurs).
-- [ ] Assos → détail de PLR Sion : le compte de support n'apparaît pas dans « Accès à l'espace client ».
-
-## 5. Cockpit : connexion avec 2FA
-
-- [ ] Bouton « 2FA » : activer la double authentification avec une app (Google Authenticator, 1Password…).
-- [ ] Se déconnecter, se reconnecter : le code à 6 chiffres est accepté. Ce bug est corrigé depuis le 4 novembre ; ce test le confirme.
-- [ ] À savoir : téléphone perdu = supprimer le facteur dans le tableau de bord Supabase (Authentication → Users).
-
-## 6. Décisions à prendre (pas des tests)
-
-- [ ] **Passer Supabase en offre Pro (environ 25 USD par mois).** L'offre gratuite actuelle ne fait **aucune sauvegarde automatique** de la base, alors que de vrais clients y ont leurs données. Pro = sauvegarde quotidienne gardée 7 jours. Une fois fait, demander à Claude de remettre la mention des sauvegardes sur le site et dans le contrat de sous-traitance.
-- [ ] Relire les 2 phrases légales changées le 3 décembre : conditions (essai compté à partir de l'ouverture de l'espace) et sous-traitance (annexe 2, ligne « sauvegardes » retirée).
-- [ ] Adresse personnelle encore publiée sur les pages légales : garder, ou prendre une adresse de domiciliation.
+- [ ] **Passer Supabase en offre Pro (environ 25 USD par mois).** L'offre gratuite actuelle ne fait aucune sauvegarde automatique de la base. Pro = une sauvegarde par jour, gardée 7 jours. Ensuite, demander à Claude de remettre la mention des sauvegardes sur le site et dans le contrat de sous-traitance.
+- [ ] **Activer la 2FA du cockpit** (bouton « 2FA »). Le compte contact@konclav.ch n'en a pas, alors qu'il peut ouvrir des associations et voir toute la facturation. Le bug qui bloquait la connexion avec code est corrigé depuis le 4 novembre. Téléphone perdu = supprimer le facteur dans Supabase (Authentication → Users).
+- [ ] Adresse personnelle encore publiée sur les pages légales : la garder, ou prendre une adresse de domiciliation.
 - [ ] PLR Sion : repasser l'abonnement à 39 CHF par mois avant le 10 février 2027.
+
+## Déjà vérifié par Claude (3 décembre 2026)
+
+**Base de données de production.** Chaque scénario a tourné dans une transaction annulée à la fin ; contrôle après coup : aucune trace laissée.
+
+- **Ouverture d'une association**, avec la vraie fonction de l'app (`provision_organization`) et la même demande que le cockpit :
+  - l'association est créée avec son vocabulaire (« Registre » pour la musique), sa couleur, son e-mail de contact, ses 4 dossiers et ses 3 catégories de cotisation ;
+  - le rejeu avec la référence de la demande renvoie la même association et le bon premier admin, y compris le rejeu « référence seule » qu'utilise « Renvoyer l'invitation » ;
+  - nom déjà pris, couleur invalide et session qui n'est pas la tienne sont refusés, avec un message clair.
+- **Statuts privés** : visibles avec ta session uniquement ; invisibles pour un autre compte et pour un visiteur anonyme.
+- **Demandes** : le cockpit peut modifier les colonnes prévues (statut, raison du refus, statuts supprimés, ouverture), mais pas l'e-mail du demandeur. Un autre compte ne voit ni ne modifie aucune demande.
+- **Après l'ouverture** : la création de la fiche client et la programmation des e-mails d'accueil sont autorisées pour le cockpit.
+- **Espace client** :
+  - accès pour le comité (PLR Sion, Mystéria, Asso Démo) et pour un admin hors comité (FC Pré-Vert) ;
+  - refus pour un simple membre et pour le compte de support.
+- **Code des fonctions de l'app** relu (`provision_organization`, `provision-first-admin`) : conforme à ce que le cockpit envoie et lit.
+
+**Site.** Ces contrôles ont été faits sur la copie identique à ce qui sera déployé, à 1280 px et 390 px. **83 contrôles, 0 échec.** La section « Site public » de l'ancienne liste est donc couverte. Sur les 7 pages publiques et légales :
+
+- page servie, sans tiret cadratin, sans débordement horizontal, 0 violation de sécurité, 0 erreur ;
+- titres « … | Konclav » ;
+- Sécurité : « Journal d'audit », plus de sauvegardes promises, 2FA « peut être activée » ;
+- /tarifs : simulateur « Valeur de départ », Sur mesure « Facturation annuelle possible », export de données, FAQ (essai compté dès l'ouverture, forfait réductible sous 10 membres) ;
+- conditions et sous-traitance datées du 3 décembre 2026 ;
+- page 404 ;
+- image de partage.
+
+**Formulaire.** Déjà testé en réel par toi le 29 novembre (envoi, e-mail, statuts, refus), puis contrôlé avec envoi simulé après la relecture des textes. Il n'a pas changé depuis.
